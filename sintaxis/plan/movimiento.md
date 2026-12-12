@@ -1,0 +1,62 @@
+# Movimiento de datos y direcciones
+
+[Índice](../README.md) · [Notación](gramatica.md) · [Registros](registros.md)
+
+## Seguir un valor
+
+| Forma | Origen | Destino |
+| --- | --- | --- |
+| `SET REG 7 IN total` | Inmediato `7` | Registro `total` |
+| `COPY REG total TO REG copia` | Registro `total` | Registro `copia` |
+| `LOAD SPACE contador IN REG total` | Contenido de `contador` | Registro `total` |
+| `STORE REG total IN SPACE contador` | Registro `total` | Contenido de `contador` |
+| `LOAD ADDRESS OF SPACE contador IN REG cursor` | Dirección de `contador` | Registro `cursor` |
+
+`SET REG` sigue la escritura de `SET SPACE`. Ambos nombran la clase de destino antes del valor. `LOAD` y `STORE` nombran las dos clases de operando. El lugar donde aparece `ADDRESS OF` distingue una dirección de los datos guardados en ella.
+
+## Acceso por elemento y por dirección
+
+```text
+SECTION DATA
+DEFINE SPACE W muestras COUNT 4
+SET SPACE VALUES 3 5 8 13 IN muestras
+
+SECTION CODE
+DEFINE REG FOR ROLE WORK 0 AS dato
+PROPERTY dato SIZE W
+DEFINE REG FOR ROLE ADDRESS 0 AS cursor
+PROPERTY cursor SIZE ADDRESS
+
+LOAD SPACE muestras AT INDEX 2 IN REG dato
+LOAD ADDRESS OF SPACE muestras IN REG cursor
+LOAD MEMORY W AT REG cursor OFFSET 8 BYTES IN REG dato
+STORE REG dato IN MEMORY W AT REG cursor OFFSET 12 BYTES
+```
+
+Las dos lecturas de datos nombran el tercer elemento. El índice cuenta elementos de cuatro bytes. El desplazamiento cuenta bytes desde la dirección del registro. `MEMORY` lleva el tamaño en la propia línea, porque una dirección por sí sola no expresa el ancho del dato.
+
+## Formas
+
+```ebnf
+movimiento = asignacion | copia | carga | escritura | direccion | conversion
+asignacion = "SET REG" inmediato "IN" nombre
+copia = "COPY" reg "TO" reg
+carga = "LOAD" acceso "IN" reg
+escritura = "STORE" reg "IN" acceso
+acceso = [ "VOLATILE" ] ( sitio | memoria )
+memoria = "MEMORY" tamano "AT" reg [ "OFFSET" entero "BYTES" ]
+direccion = "LOAD ADDRESS OF" sitio "IN" reg
+conversion = ( "ZERO EXTEND" | "SIGN EXTEND" | "TRUNCATE" ) reg "TO" reg
+```
+
+`sitio` admite los índices y campos de [Datos](datos.md). El registro de dirección lleva `SIZE ADDRESS`. Un desplazamiento puede llevar signo, como `OFFSET -4 BYTES`. `VOLATILE` es un calificador explícito del acceso. La forma `LOAD VOLATILE MEMORY LW AT REG cursor IN REG dato` identifica una lectura de un byte.
+
+## Cambiar el ancho de forma visible
+
+```text
+ZERO EXTEND REG octeto TO REG total
+SIGN EXTEND REG muestra TO REG amplio
+TRUNCATE REG total TO REG octeto
+```
+
+La copia y las transferencias escalares ordinarias exigen anchos coincidentes. Las dos primeras formas de conversión nombran un destino más ancho. La última nombra uno más estrecho. El ancho de cada registro figura en `PROPERTY`. Para cargar un byte en un registro ancho se pueden escribir una carga a un registro `LW` y una extensión explícita.
