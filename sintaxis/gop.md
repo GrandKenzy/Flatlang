@@ -1,6 +1,6 @@
-# GOP
+# GOP (Go Point)
 
-`GOP` transfiere el control a un punto de código. Es un salto incondicional.
+`GOP` salta a un lugar específico del código etiquetado con `DEFINE POINT`.
 
 ## Sintaxis
 
@@ -10,8 +10,8 @@ DEFINE POINT mipunto
     GOP mipunto
 ```
 
-`GOP <punto>` continúa la ejecución en la posición marcada por `DEFINE POINT <punto>`. El destino debe existir en el código del programa. No guarda una dirección de retorno ni implica una llamada a función.
+`GOP <punto>` transfiere el control a la posición marcada por `DEFINE POINT <punto>`. El nombre de destino debe designar un punto de código existente; un registro, un espacio de datos, un `TAG` o una dirección numérica no son destinos de esta regla.
 
-En el ejemplo, `GOP mipunto` vuelve a `mipunto` indefinidamente. La representación en instrucciones de máquina dependerá de la arquitectura de destino.
+El salto es incondicional. `GOP` no llama a una función, no conserva una dirección de retorno y no realiza ninguna otra operación del lenguaje. En el ejemplo, salta siempre a `mipunto` y forma un bucle infinito. Su codificación como instrucción dependerá del perfil de destino.
 
 Véanse [SECTION](section.md) y [DEFINE](define.md).

@@ -1,6 +1,6 @@
 # DEFINE
 
-`DEFINE` introduce un nombre asociado a una ubicación de datos o de código.
+`DEFINE` introduce un nombre asociado a un espacio de datos, a un punto de código o a un registro del perfil de destino.
 
 ## Reservar espacio
 
@@ -29,6 +29,18 @@ SECTION CODE
 DEFINE POINT mipunto
 ```
 
-`DEFINE POINT <nombre>` asocia el nombre con la posición de código que sigue. No reserva memoria de datos ni ejecuta una instrucción por sí solo. Puede usarse como destino de [GOP](gop.md).
+`DEFINE POINT <nombre>` asocia el nombre con la posición de código que sigue. No reserva memoria de datos ni ejecuta una instrucción por sí solo. El nombre es una etiqueta de salto para [GOP](gop.md); no es una etiqueta `TAG` de un espacio.
 
-Por ahora, `SPACE` se define en `SECTION DATA` y `POINT` en `SECTION CODE`. Un nombre no debe declararse dos veces en el mismo programa.
+## Dar nombre a un registro del destino
+
+```text
+SECTION CODE
+DEFINE REG 0 RAX
+PROPERTY RAX SIZE BW
+```
+
+`DEFINE REG <id> <nombre>` vincula el nombre con el registro identificado por `id` en el **perfil de destino** seleccionado. En el ejemplo, el perfil debe identificar el registro `0` como `RAX`; otros perfiles pueden usar el mismo ID de otra manera. RIF permite que cada perfil defina sus registros y sus códigos: no hay un ID de registro universal impuesto por su núcleo.
+
+`DEFINE REG` es una declaración del compilador: no crea un registro físico ni emite una instrucción. Un ID inexistente en el perfil es un error. [PROPERTY](property.md) declara el tamaño con el que se pretende usar ese registro y debe validarlo contra el perfil.
+
+Por ahora, `SPACE` se declara en `SECTION DATA`, y `POINT` y `REG` en `SECTION CODE`. Un nombre no debe declararse dos veces en el mismo programa.
