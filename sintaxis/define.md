@@ -20,7 +20,7 @@ DEFINE SPACE W nombre
 
 Los tamaños se expresan en **bits**. El ejemplo anterior `DEFINE SPACE 8 nombre` pretendía reservar 8 bits, no 8 bytes; con los nombres nuevos se escribe `DEFINE SPACE LW nombre`.
 
-Cada `SPACE` comienza lleno de ceros. `DEFINE SPACE W nombre` crea cuatro bytes `00 00 00 00`. Una inicialización posterior mediante [SET](set.md) reemplaza los bytes correspondientes y los demás siguen en cero. La alineación y la dirección final quedan por definir.
+Cada `SPACE` comienza lleno de ceros. `DEFINE SPACE W nombre` crea cuatro bytes `00 00 00 00`. Una inicialización posterior mediante [SET SPACE](set.md) reemplaza los bytes correspondientes y los demás siguen en cero. No hace falta escribir `FILL 0`. La alineación y la dirección final quedan por definir. Una [etiqueta](tag.md) describe el espacio sin cambiar su tamaño ni sus bytes.
 
 ## Marcar un punto de código
 

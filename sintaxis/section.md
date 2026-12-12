@@ -11,7 +11,7 @@ SECTION CODE
 
 ## Reglas iniciales
 
-- `SECTION DATA` contiene las reservas de espacio y sus valores iniciales. Una instrucción `SET` escrita aquí describe datos iniciales; no es una operación ejecutada al llegar a una línea del programa.
+- `SECTION DATA` contiene las reservas de espacio, sus valores iniciales y sus etiquetas. `SET SPACE` aquí describe datos iniciales; no es una operación ejecutada al llegar a una línea del programa.
 - `SECTION CODE` contiene puntos de salto e instrucciones ejecutables.
 - En este primer ejemplo se escribe `DATA` antes de `CODE`. Quedan por definir el número permitido de secciones y su orden general.
 
@@ -20,13 +20,13 @@ SECTION CODE
 ```text
 SECTION DATA
 DEFINE SPACE W nombre
-SET "Ken" IN nombre
+SET SPACE "Ken" IN nombre
 
 SECTION CODE
 DEFINE POINT mipunto
     GOP mipunto
 ```
 
-`W` reserva 32 bits: los bytes numéricos de `Ken` y el cero final ocupan todo el espacio.
+`W` reserva 32 bits: los bytes numéricos de `Ken` y el cero final ocupan todo el espacio. El compilador infiere la etiqueta `str` para `nombre`.
 
-Véanse [DEFINE](define.md), [SET](set.md) y [GOP](gop.md).
+Véanse [DEFINE](define.md), [SET](set.md), [TAG](tag.md) y [GOP](gop.md).
