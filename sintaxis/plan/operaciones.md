@@ -61,8 +61,7 @@ BRANCH TO POINT siguiente IF REG indice IS LESS THAN 4 AS UNSIGNED
 prueba = "TEST IF" condicion "GIVING" reg
 condicion = reg igualdad valor
     | reg relacion valor "AS" signo
-    | "BIT" natural "OF" reg "IS" ( "SET"
-    | "CLEAR" )
+    | "BIT" natural "OF" reg "IS" ( "SET" | "CLEAR" )
 igualdad = "IS EQUAL TO" | "IS NOT EQUAL TO"
 relacion = "IS LESS THAN"
     | "IS LESS THAN OR EQUAL TO"

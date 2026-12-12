@@ -49,8 +49,7 @@ FLOAT CONVERT REG valor TO REG entero AS SIGNED ROUND TOWARD ZERO
 flotante = "FLOAT" ( calculo_entre_registros | conversion_real )
 calculo_entre_registros = "ADD" reg "TO" reg
     | "SUBTRACT" reg "FROM" reg
-    | ( "MULTIPLY"
-    | "DIVIDE" ) reg "BY" reg
+    | ( "MULTIPLY" | "DIVIDE" ) reg "BY" reg
 conversion_real = "CONVERT" reg "TO" reg "AS" signo "ROUND" redondeo
 redondeo = "TOWARD ZERO" | "TO NEAREST EVEN" | "TOWARD POSITIVE" | "TOWARD NEGATIVE"
 ```
@@ -124,7 +123,7 @@ sistema = "NO OPERATION"
     | "WRITE" reg "IN SYSTEM REG" texto
 ```
 
-Los nombres entre comillas proceden del perfil. `HALT` designa una operación del destino. La terminación de un proceso o la salida por consola requieren la interfaz del entorno correspondiente.
+Los nombres entre comillas proceden del perfil. `HALT` designa una operación del destino. Para usar la interfaz de un entorno se declaran [servicios](sistemas.md) o [funciones externas](abi.md). La selección `USE SYSTEM` identifica un entorno de servicios y es independiente de `REQUIRE FEATURE SYSTEM`, que habilita las formas de hardware de esta sección.
 
 ## Extensiones con nombre
 

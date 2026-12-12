@@ -1,19 +1,16 @@
 # SECTION
 
-`SECTION` abre una sección del programa. Las declaraciones que siguen pertenecen a esa sección hasta el siguiente `SECTION` o el final del archivo.
+[Índice](README.md) · [Gramática de la unidad](plan/gramatica.md#secciones-y-orden)
 
-## Sintaxis
+`SECTION` abre una sección hasta la cabecera siguiente o el final del archivo. El borrador del contrato 1 admite cada sección una vez, en el orden de la tabla. Una unidad contiene `DATA`, `CODE` o ambas.
 
-```text
-SECTION DATA
-SECTION CODE
-```
+| Sección | Qué se escribe dentro |
+| --- | --- |
+| `SECTION CONTRACT` | `USE CONTRACT 1`, anchos propios, capacidades, enlaces de tablas y selectores opcionales de ABI o sistema |
+| `SECTION DATA` | Constantes, tablas, estructuras, espacios, valores iniciales y etiquetas |
+| `SECTION CODE` | Registros y propiedades, importaciones y exportaciones, entrada, cuerpo principal y secuencias |
 
-## Reglas iniciales
-
-- `SECTION DATA` contiene las reservas de espacio, sus valores iniciales y sus etiquetas. `SET SPACE` aquí describe datos iniciales; no es una operación ejecutada al llegar a una línea del programa.
-- `SECTION CODE` contiene puntos de salto, declaraciones de registros con sus propiedades e instrucciones ejecutables. `DEFINE REG` y `PROPERTY` son declaraciones; `GOP` ejecuta un salto.
-- En este primer ejemplo se escribe `DATA` antes de `CODE`. Quedan por definir el número permitido de secciones y su orden general.
+`CONTRACT` es opcional para el conjunto básico. Cuando aparece, `USE CONTRACT 1` ocupa su primera línea de contenido. La sección física en la que termina cada dato o instrucción pertenece al [perfil](plan/rif.md).
 
 ## Ejemplo
 
@@ -27,6 +24,6 @@ DEFINE POINT mipunto
     GOP mipunto
 ```
 
-`W` reserva 32 bits: los bytes numéricos de `Ken` y el cero final ocupan todo el espacio. El compilador infiere la etiqueta `str` para `nombre`. `GOP` salta al lugar etiquetado como `mipunto`.
+`W` reserva 32 bits. Los bytes de `Ken` y el cero final ocupan todo el espacio. La etiqueta inferida de `nombre` es `str`. `GOP` salta al lugar etiquetado como `mipunto`.
 
-Véanse [DEFINE](define.md), [SET](set.md), [TAG](tag.md), [PROPERTY](property.md) y [GOP](gop.md).
+Para añadir una interfaz externa se coloca su [importación](plan/abi.md) en `CODE` después de los registros. Una [selección de entorno](plan/sistemas.md) explícita va en `CONTRACT`.

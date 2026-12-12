@@ -20,7 +20,7 @@ DEFINE POINT inicio
 
 El ejemplo usa la **propuesta de contrato 1**. La palabra `WORK` identifica el uso del registro y `0` su posición dentro de ese grupo. El [mismo programa en dos perfiles](plan/ejemplos.md) muestra qué cambia al elegir otra arquitectura.
 
-## Reglas de partida
+## Fichas rápidas
 
 [SECTION](section.md) · [DEFINE](define.md) · [PROPERTY](property.md) · [SET](set.md) · [TAG](tag.md) · [GOP](gop.md)
 
@@ -39,7 +39,14 @@ El contrato 1 es un borrador. Describe cómo escribir declaraciones, operandos, 
 | Una operación entera, un desplazamiento o una comparación | [Operaciones](plan/operaciones.md) |
 | Un punto, un salto, una secuencia y su interfaz | [Control y secuencias](plan/sequence.md) |
 | Pila, flotantes, vectores, operaciones atómicas y operaciones propias del destino | [Capacidades y extensiones](plan/extensiones.md) |
+| Una función de biblioteca, un símbolo exportado o una ABI explícita | [Funciones y ABI](plan/abi.md) |
+| Una llamada al sistema o a un servicio de firmware | [Servicios](plan/sistemas.md) |
 | Un perfil con bloques y tablas de RIF | [Perfil RIF](plan/rif.md) |
+| El mapa de parámetros, resultados y selectores de servicio | [Tablas de interfaz](plan/perfil-interfaces.md) |
+| Un argumento en pila, un valor dividido o un retorno por dirección | [Transporte de valores](plan/transporte.md) |
+| Las reglas por palabra clave y los casos límite | [Guía de revisión](plan/revision.md) |
 | Programas completos y ejemplos de formas rechazadas | [Ejemplos](plan/ejemplos.md) |
+
+La selección de ABI y de sistema es opcional cuando el perfil ya las proporciona. Una llamada puede declarar la firma y dejar los detalles físicos en el destino.
 
 Para empezar por el código, lee [la secuencia que suma cuatro muestras](plan/ejemplos.md#sumar-cuatro-muestras). Para diseñar un destino, empieza por [el contrato](plan/contrato.md).

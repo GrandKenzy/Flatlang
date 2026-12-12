@@ -6,6 +6,8 @@ Esta ficha propone qué información necesita FlatLang para describir un destino
 
 **Estado de la propuesta.** `@block config`, `@block linker`, los bloques genéricos y `@TABLE` son formas de RIF usadas como referencia. `@block flatlang`, las claves que contiene y los esquemas `Flat…` de esta página son propuestas de FlatLang. Los fragmentos muestran declaraciones de ejemplo. Un destino ensamblable requiere además las Rules correspondientes.
 
+Las [tablas de interfaces](perfil-interfaces.md) amplían el perfil con bibliotecas, servicios y convenciones. La [ficha de transporte](transporte.md) muestra posiciones de pila, registros y punteros de retorno. Ambos documentos mantienen el bloque `@block abi` de RIF para las reubicaciones.
+
 ## Configuración del destino
 
 ```rif
@@ -129,6 +131,7 @@ Cada firma de extensión enumera sus operandos separados por comas. Para las ent
 | `@LOAD` y `@LIBRARY` | Composición del perfil a partir de fuentes y bibliotecas |
 | `@RULE` | Vocabulario propio del destino que puede vincularse mediante nombres |
 | `@block abi` y `@block relocations` | Datos de las referencias a símbolos y sus formatos en el destino |
+| `@block flat_interfaces` (propuesta) | Convenciones de llamada, bibliotecas, servicios y posiciones de la firma |
 | `@SUPPORT` y `@block variants` | Variantes de entrada del destino dentro de RIF |
 | `.rif`, `.pack` y `.riflib` | Fuente de destino, destino empaquetado y biblioteca reutilizable |
 

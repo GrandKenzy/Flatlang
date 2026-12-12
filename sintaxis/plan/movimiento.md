@@ -51,6 +51,17 @@ conversion = ( "ZERO EXTEND" | "SIGN EXTEND" | "TRUNCATE" ) reg "TO" reg
 
 `sitio` admite los índices y campos de [Datos](datos.md). El registro de dirección lleva `SIZE ADDRESS`. Un desplazamiento puede llevar signo, como `OFFSET -4 BYTES`. `VOLATILE` es un calificador explícito del acceso. La forma `LOAD VOLATILE MEMORY LW AT REG cursor IN REG dato` identifica una lectura de un byte.
 
+## Pasar datos a una interfaz
+
+| Operando de llamada | Qué recibe el otro extremo |
+| --- | --- |
+| `WITH REG total` | El valor del registro |
+| `WITH CONTENT OF SPACE contador` | El dato almacenado con su ancho declarado |
+| `WITH ADDRESS OF SPACE contador` | La dirección del espacio |
+| `WITH VALUE 4` | Un inmediato del tipo que pide la firma |
+
+Un resultado puede nombrar `GIVING REG total` o `GIVING SPACE contador`. La [firma de ejemplo](transporte.md#un-destino-sin-registros-de-64-bits) muestra una transferencia entre un espacio de 64 bits y dos registros de 32 bits del destino.
+
 ## Cambiar el ancho de forma visible
 
 ```text

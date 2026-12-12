@@ -29,6 +29,8 @@ En ambos casos la declaración de ancho se puede leer y comprobar por separado. 
 | Control | `POINT`, `GOP`, `BRANCH`, `SEQUENCE`, `CALL` y `RETURN` | Recursos y convenciones que puede ofrecer el destino |
 | Capacidades | Nombres y operandos de las familias comunes | Familias disponibles y extensiones propias con versión |
 | Tablas | Consultas por columna, clave y valor literal | Nombres de tablas, columnas, filas y bloques publicados |
+| Funciones externas | Firma ordenada, clases de operandos y tipos de retorno | Biblioteca, símbolos, convención de llamadas y transporte |
+| Servicios | Nombre, firma, llamada y recepción de resultados | Sistema, clave de servicio, selector y representación de errores |
 
 El programa portable depende de **capacidades declaradas**. Dos perfiles pueden compartir una fuente si ofrecen las vistas, los tamaños y las formas que esa fuente pide. La portabilidad de la escritura deja abierta la representación binaria de cada destino.
 
@@ -51,6 +53,12 @@ En las fuentes que ya empiezan por `SECTION DATA` o `SECTION CODE` se entiende e
 
 Una revisión compatible conserva la escritura y las clases de operandos de cada forma existente. Un cambio de significado de `W`, del orden de `STORE` o de la clase de destino de `GOP` exigiría otra versión. Las extensiones usan un nombre entre comillas y una versión propia. Sus palabras quedan dentro de la forma [INVOKE](extensiones.md#extensiones-con-nombre).
 
+## Cuando el programa sale de su propia unidad
+
+El uso más sencillo de una biblioteca consiste en declarar una [función](abi.md) y escribir su llamada. El perfil puede proporcionar la ABI y el [sistema](sistemas.md) predeterminados. Una fuente que necesita una convención concreta puede indicar `USE ABI` para la unidad o `USING ABI` para una función. Para una dependencia de entorno existe `USE SYSTEM`. Los proyectos que solo usan el conjunto básico pueden omitir estas declaraciones.
+
+Una posición de resultado en la firma representa un valor. Las [partes del transporte](transporte.md) permiten describir un valor dividido en varias ubicaciones sin cambiar el número de resultados que el programa nombra.
+
 ## Orden para revisar la propuesta
 
 | Paso | Decisión de sintaxis | Ejemplo para comprobarla en papel |
@@ -60,5 +68,7 @@ Una revisión compatible conserva la escritura y las clases de operandos de cada
 | 3 | Fijar las interfaces y los destinos de control | Una secuencia se llama por nombre. Sus puntos internos se alcanzan por salto. |
 | 4 | Revisar el contrato de perfiles | Dos descripciones de destino admiten el mismo contador con distintos IDs y tamaños de dirección. |
 | 5 | Revisar cada familia opcional por separado | Un ejemplo vectorial declara `VECTOR`. Una operación específica identifica su extensión. |
+| 6 | Distinguir firma lógica y ubicación física | Una dirección se pasa por valor como puntero. Un resultado ancho puede ir a `GIVING SPACE`. |
+| 7 | Contrastar la unidad con el perfil | El [caso AArch64](perfil-interfaces.md) publica entradas y salidas para `puts` y `write`. |
 
 Las formas nuevas están en este plan. De las reglas anteriores se conserva la escritura de [DEFINE](../define.md), [SET SPACE](../set.md), [TAG](../tag.md) y [GOP](../gop.md). La aclaración sobre [PROPERTY](registros.md) hace explícito que un ancho erróneo se rechaza.

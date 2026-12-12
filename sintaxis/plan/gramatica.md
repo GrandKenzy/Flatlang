@@ -37,7 +37,7 @@ Una línea con sangría dentro de la gramática continúa la producción anterio
 - La fuente se escribe en UTF-8. Se aceptan finales de línea LF y CRLF. Las líneas en blanco y los comentarios se pueden intercalar entre líneas de cualquier bloque.
 - Fuera de una cadena, `;` inicia un comentario hasta el final de la línea. Dentro de `"a;b"` es parte del texto.
 - Las palabras fijas se escriben en mayúsculas. Un `nombre` distingue mayúsculas de minúsculas. Empieza por una letra de `A` a `Z`, de `a` a `z` o por `_`. Después admite también dígitos. Se reservan las palabras exactas de la gramática. `total` y `Total` son distintos.
-- Los nombres de anchos, datos, constantes, tablas, registros, puntos y secuencias son únicos en la unidad. Los campos y las columnas se nombran dentro de su estructura o tabla. Los nombres externos de bloques, columnas, tablas y extensiones se citan como texto.
+- Los nombres de anchos, datos, constantes, tablas, registros, puntos y secuencias son únicos en la unidad. Los campos y las columnas se nombran dentro de su estructura o tabla. Los alias locales de funciones y servicios siguen la misma regla de unicidad. Los nombres de parámetros y resultados son locales a cada firma. Los nombres externos se citan como texto.
 - Cada entero decimal lleva dígitos contiguos. `0x` introduce hexadecimal y `0b` introduce binario. Se admite un signo menos inicial unido al número. Un decimal de punto flotante lleva dígitos a ambos lados del punto. Las cadenas usan comillas dobles, ocupan una línea y admiten `\"`, `\\`, `\n`, `\r` y `\t`.
 
 | Terminal léxico | Ejemplos |
@@ -66,21 +66,21 @@ Un `nombre` usado como `ancho` debe proceder de [DEFINE WIDTH](datos.md#anchos-c
 
 ```ebnf
 unidad = [ contrato ] ( datos [ codigo ] | codigo )
-contrato = "SECTION CONTRACT" fin "USE CONTRACT 1" fin { requisito
-    | enlace
-    | ancho_propio }
+contrato = "SECTION CONTRACT" fin "USE CONTRACT 1" fin { clausula }
+clausula = requisito | enlace | ancho_propio | seleccion_abi | seleccion_sistema
 requisito = "REQUIRE FEATURE" capacidad fin
     | "REQUIRE EXTENSION" texto "VERSION" positivo fin
 datos = "SECTION DATA" fin { declaracion }
 declaracion = espacio | inicial | etiqueta | estructura | definicion | tabla
-codigo = "SECTION CODE" fin { registro } { importacion
-    | publicacion } [ entrada ] { linea } { secuencia }
+codigo = "SECTION CODE" fin { registro } { vinculacion }
+    [ entrada ] { linea } { secuencia }
+vinculacion = importacion | publicacion | funcion | servicio | exportacion_externa
 entrada = "ENTRY POINT" nombre fin
-linea = punto | instruccion fin | invocacion
+linea = punto | instruccion fin | invocacion | llamada_externa
 instruccion = movimiento | aritmetica | bits | prueba | salto | llamada | opcional
 ```
 
-Una unidad contiene `DATA`, `CODE` o ambas. Cada sección aparece a lo sumo una vez, en el orden mostrado. `SECTION` delimita la anterior. `ENTRY POINT`, si se escribe, nombra un `DEFINE POINT` del cuerpo principal. Las definiciones de secuencias siguen a ese cuerpo. Las declaraciones `IMPORT` y `EXPORT` pertenecen a `CODE`.
+Una unidad contiene `DATA`, `CODE` o ambas. Cada sección aparece a lo sumo una vez, en el orden mostrado. `SECTION` delimita la anterior. `ENTRY POINT`, si se escribe, nombra un `DEFINE POINT` del cuerpo principal. Las definiciones de secuencias siguen a ese cuerpo. Las declaraciones `IMPORT` y `EXPORT` pertenecen a `CODE`. Se admite como máximo una selección `USE ABI` y una `USE SYSTEM` por unidad. Los bloques `CALL FUNCTION` y `CALL SERVICE` terminan en `END CALL`. Una llamada `CALL SEQUENCE` ocupa una sola línea.
 
 ## Dónde continúa cada producción
 
@@ -93,3 +93,7 @@ Una unidad contiene `DATA`, `CODE` o ambas. Cada sección aparece a lo sumo una 
 | `aritmetica`, `bits`, `prueba`, `condicion` | [Operaciones](operaciones.md) |
 | `punto`, `salto`, `llamada`, `secuencia`, `importacion`, `publicacion` | [Control y secuencias](sequence.md) |
 | `capacidad`, `opcional`, `invocacion` | [Capacidades](extensiones.md) |
+| `seleccion_abi`, `funcion`, `firma`, `llamada_externa`, `exportacion_externa` | [Funciones y ABI](abi.md) |
+| `seleccion_sistema`, `servicio` | [Servicios del sistema](sistemas.md) |
+
+Para localizar las reglas por palabra clave y distinguir los errores de escritura de los que dependen de un perfil, consulta la [guía de revisión](revision.md).

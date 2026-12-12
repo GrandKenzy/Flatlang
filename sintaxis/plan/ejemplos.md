@@ -133,6 +133,15 @@ DEFINE POINT espera
 
 El contrato escrito aquí exige la vista `RAX` del banco predeterminado con ID 0 y 64 bits. Para estudiar una arquitectura concreta, ambos datos están visibles en la fuente.
 
+## Ejemplos de intercambio con el entorno
+
+| Para seguir una llamada desde su declaración | Ejemplo |
+| --- | --- |
+| Enviar el texto `Ken` a una función de biblioteca | [Importar puts](abi.md#llamar-a-una-función-de-c) |
+| Ofrecer una secuencia propia como símbolo externo | [Exportar flat_sum](abi.md#ofrecer-una-secuencia-a-otra-aplicación) |
+| Indicar la longitud exacta de un búfer al sistema | [Escribir tres bytes](sistemas.md#escribir-tres-bytes-en-linux) |
+| Recoger dos resultados de anchos distintos | [ABI didáctica de 32 bits](transporte.md#un-destino-sin-registros-de-64-bits) |
+
 ## Casos para revisar el contrato
 
 Las primeras cinco filas se distinguen por la escritura o la clase del nombre. Las restantes necesitan además las declaraciones del programa o las capacidades del perfil.

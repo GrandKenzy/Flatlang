@@ -1,8 +1,17 @@
 # SET
 
-`SET SPACE` fija el valor inicial de un espacio reservado.
+[Índice](README.md) · [Inicializadores](plan/datos.md) · [Movimiento](plan/movimiento.md)
 
-## Texto en un espacio
+`SET` nombra primero la clase de destino. `IN` introduce el nombre local.
+
+| Forma | Sección | Uso |
+| --- | --- | --- |
+| `SET SPACE "Ken" IN nombre` | `DATA` | Valor inicial de una reserva |
+| `SET SPACE VALUES 3 5 8 IN datos` | `DATA` | Inicialización de una serie |
+| `SET SPACE 5 IN datos AT INDEX 1` | `DATA` | Inicialización del segundo elemento |
+| `SET REG 42 IN total` | `CODE` | Inmediato en un registro |
+
+## Texto y terminador
 
 ```text
 SECTION DATA
@@ -10,12 +19,21 @@ DEFINE SPACE W nombre
 SET SPACE "Ken" IN nombre
 ```
 
-`SET SPACE "<texto>" IN <nombre>` convierte los caracteres del texto en valores numéricos de byte (en esta primera regla, mediante UTF-8), los coloca en orden desde el comienzo del espacio y añade un byte cero (`00`) al final. No guarda una longitud adicional ni requiere escribir `BYTES`.
+FlatLang representa el texto en UTF-8 y añade un byte `00`. `"Ken"` produce `4B 65 6E 00` en orden de memoria. Requiere cuatro bytes en total. Cabe en `W` y excede la capacidad de `LW` y `MW`. En `BW` quedan cuatro ceros adicionales porque [DEFINE SPACE](define.md) inicializa toda la reserva en cero.
 
-En el ejemplo, `"Ken"` produce `4B 65 6E 00` en hexadecimal. Son cuatro bytes o 32 bits: caben exactamente en `W`. No caben en `LW` (8 bits) ni en `MW` (16 bits). Si el texto codificado más su cero final excede la capacidad, es un error.
+La [etiqueta](tag.md) inferida para este literal es `str`. El perfil establece el orden de bytes de los enteros multibyte. El texto conserva el orden de sus bytes UTF-8.
 
-Como [DEFINE](define.md) inicia el espacio con ceros, los bytes que queden después del terminador también permanecen en cero. Por ejemplo, `DEFINE SPACE BW nombre` seguido de `SET SPACE "Ken" IN nombre` deja `4B 65 6E 00 00 00 00 00`.
+## Registros y memoria
 
-El compilador asigna automáticamente la [etiqueta](tag.md) `str` a un espacio inicializado con texto. `SET SPACE` en `SECTION DATA` describe una inicialización, no una escritura durante la ejecución. El uso de `SET SPACE` en código y el valor numérico resultante al leer varios bytes como entero dependerán de reglas posteriores sobre operaciones y orden de bytes.
+```text
+SECTION DATA
+DEFINE SPACE W contador
 
-Véase [SECTION](section.md).
+SECTION CODE
+DEFINE REG FOR ROLE WORK 0 AS total
+PROPERTY total SIZE W
+SET REG 42 IN total
+STORE REG total IN SPACE contador
+```
+
+`SET REG` admite un inmediato del ancho y clase correctos. En `CODE`, [STORE](plan/movimiento.md) expresa una escritura de memoria. Para pasar estos datos a otra unidad se puede mostrar por separado [el valor o su dirección](plan/movimiento.md#pasar-datos-a-una-interfaz).

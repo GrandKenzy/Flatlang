@@ -11,7 +11,7 @@ SET SPACE "Ken" IN nombre
 TAG "str" TO SPACE nombre
 ```
 
-`TAG "<etiqueta>" TO SPACE <nombre>` establece una etiqueta explícita. Si el compilador había inferido otra, prevalece la etiqueta explícita. La etiqueta es metadato del compilador: no ocupa bytes en el `SPACE`, no modifica el valor y no crea una instrucción de máquina.
+`TAG "<etiqueta>" TO SPACE <nombre>` establece una etiqueta explícita. Si el compilador había inferido otra, prevalece la etiqueta explícita. La etiqueta es un metadato del compilador y ocupa cero bytes en la reserva.
 
 ## Etiquetas inferidas
 
@@ -23,7 +23,7 @@ Para evitar anotaciones repetitivas, el compilador asigna una etiqueta según el
 | Número entero | `number` |
 | Número de punto flotante | `float` |
 
-La inferencia describe el literal; no determina por sí sola el formato binario de un entero o de un flotante. Un `SPACE` declarado pero no inicializado ni etiquetado aún no tiene etiqueta inferida.
+La inferencia describe el literal. El perfil determina el formato binario del dato. Un `SPACE` declarado pero no inicializado ni etiquetado aún no tiene etiqueta inferida.
 
 ## Consultar la etiqueta
 
@@ -31,6 +31,10 @@ La inferencia describe el literal; no determina por sí sola el formato binario 
 TAG TO SPACE nombre
 ```
 
-`TAG TO SPACE <nombre>` consulta la etiqueta conocida por el compilador. En el ejemplo anterior devuelve `str`, incluso si se omite `TAG "str" TO SPACE nombre`, porque el texto ya permite inferirla. Esta consulta es de compilación y no genera código ejecutable; su presentación concreta en la interfaz del compilador queda por definir.
+`TAG TO SPACE <nombre>` consulta la etiqueta conocida por el compilador. En el ejemplo anterior devuelve `str`, incluso si se omite `TAG "str" TO SPACE nombre`, porque el texto ya permite inferirla. La consulta se realiza durante la compilación. La presentación del resultado pertenece a la herramienta.
 
-Véanse [DEFINE](define.md) y [SET](set.md).
+## Relación con una firma externa
+
+Una etiqueta informa sobre los datos. `TAG "str" TO SPACE nombre` conserva la misma reserva de memoria. En una [firma externa](plan/abi.md#formas-de-la-firma), un parámetro que recibe texto se declara por su forma de acceso, por ejemplo `ADDRESS TO LW FOR READ UNTIL ZERO`. La dirección se pasa explícitamente con `WITH ADDRESS OF SPACE nombre`.
+
+Véanse [DEFINE](define.md), [SET](set.md) y [el índice](README.md).

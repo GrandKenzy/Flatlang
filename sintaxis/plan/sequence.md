@@ -64,7 +64,7 @@ importacion = "IMPORT SEQUENCE" nombre "FROM" texto fin { interfaz } "END IMPORT
 publicacion = "EXPORT SEQUENCE" nombre fin
 ```
 
-`linea` incluye puntos, instrucciones y las invocaciones de extensión. La [condición](operaciones.md) de `BRANCH` se escribe completa. `GOP` conserva la regla [Go Point](../gop.md) y solo acepta un `POINT`. Los nombres de puntos son únicos en la unidad. Los saltos se mantienen dentro del cuerpo principal o dentro de una misma secuencia.
+`linea` incluye puntos, instrucciones, invocaciones de extensión y llamadas a funciones o servicios. La [condición](operaciones.md) de `BRANCH` se escribe completa. `GOP` conserva la regla [Go Point](../gop.md) y solo acepta un `POINT`. Los nombres de puntos son únicos en la unidad. Los saltos se mantienen dentro del cuerpo principal o dentro de una misma secuencia.
 
 `RETURN FROM SEQUENCE` se admite dentro de una secuencia y puede aparecer en varios lugares. `END SEQUENCE` es el cierre textual del bloque. Las secuencias se declaran una a continuación de otra al final de `CODE`. Para expresar una repetición se emplean un punto y un salto, como en [la suma de muestras](ejemplos.md#sumar-cuatro-muestras).
 
@@ -78,4 +78,6 @@ END IMPORT
 EXPORT SEQUENCE acumular
 ```
 
-Estas declaraciones van después de las parejas `DEFINE REG` y `PROPERTY`, antes del cuerpo principal. `IMPORT` publica en la unidad local la firma que espera usar el programa. `EXPORT` identifica una secuencia definida en esa unidad. La llamada siempre se escribe `CALL SEQUENCE medir`. Para una firma portable, cada nombre local identifica el mismo rol, posición y ancho en ambas unidades. La elección de una convención de llamadas física corresponde al perfil.
+Estas declaraciones van después de las parejas `DEFINE REG` y `PROPERTY`, antes del cuerpo principal. `IMPORT` publica en la unidad local la firma que espera usar el programa. `EXPORT` identifica una secuencia definida en esa unidad. La llamada a esa secuencia se escribe `CALL SEQUENCE medir`. Para una firma portable, cada nombre local identifica el mismo rol, posición y ancho en ambas unidades. La elección de una convención de llamadas física corresponde al perfil.
+
+Una [función externa](abi.md) tiene una firma de valores y una convención de llamada. `EXPORT FUNCTION` da un símbolo externo a una secuencia y vincula los parámetros y resultados con sus registros. [CALL SERVICE](sistemas.md) identifica una operación publicada por el sistema. `GOP` mantiene su único tipo de destino.
