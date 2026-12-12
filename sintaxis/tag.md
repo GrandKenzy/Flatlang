@@ -15,9 +15,9 @@ TAG "str" TO SPACE nombre
 
 ## Etiquetas inferidas
 
-Para evitar anotaciones repetitivas, el compilador asigna una etiqueta según el tipo de literal utilizado para inicializar el espacio:
+El literal de `WITH` o `SET SPACE` aporta la etiqueta inicial. Por ejemplo, `DEFINE SPACE saludo WITH "Ken"` establece `str`. Las [directivas de rendimiento](plan/rendimiento.md) van en la secuencia y tienen un alcance distinto.
 
-| Literal usado en `SET SPACE` | Etiqueta inferida |
+| Literal del inicializador | Etiqueta inferida |
 | --- | --- |
 | Texto entre comillas, como `"Ken"` | `str` |
 | Número entero | `number` |

@@ -2,6 +2,8 @@
 
 [Índice](../README.md) · [Notación](gramatica.md) · [Perfil RIF](rif.md)
 
+Para un valor de trabajo basta con `LOCAL W total WITH 0`. El [nombre local](fuente.md#valores-locales-y-memoria) deja al destino elegir la ubicación. Las siguientes formas permiten fijar una función de registro o una vista exacta cuando la interfaz lo requiere.
+
 ## Elegir por función
 
 ```text

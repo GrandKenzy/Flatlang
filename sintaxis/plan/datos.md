@@ -27,6 +27,19 @@ Cada espacio empieza en cero. En `nombre` caben exactamente los bytes UTF-8 `4B 
 
 `TAG "activo" TO SPACE estado` fija la etiqueta explícita. `TAG TO SPACE nombre` es una consulta de compilación. En los inicializadores escalares, un texto sugiere `str`, un entero `number` y un decimal `float`. La etiqueta explícita prevalece. La etiqueta describe todo el espacio y su escritura es independiente del ancho.
 
+## Reserva e inicialización en una línea
+
+```text
+SECTION DATA
+DEFINE SPACE W contador WITH 7
+DEFINE SPACE W datos WITH 3, 5, 8, 13
+DEFINE SPACE mensaje WITH "Ken"
+```
+
+Un valor numérico crea un escalar del ancho escrito. Una lista de dos o más valores numéricos de la misma clase crea una serie del mismo ancho por elemento. El texto se admite como inicializador único. La cantidad se obtiene de la lista. Al omitir el tamaño solo se admite un literal de texto. En ese caso la reserva contiene tantos `LW` como bytes UTF-8 más el terminador. Por ejemplo, `"Ken"` ocupa cuatro y `"día"` ocupa cinco. El contenido de `mensaje` queda etiquetado como `str`.
+
+Para reservar capacidad adicional se escribe `COUNT` y después un [SET SPACE](../set.md). Un espacio con `WITH` ya tiene inicializador. La unidad elige una sola forma de inicialización para cada parte del espacio. No se admite recortar valores, deducir un ancho numérico según el procesador ni agregar relleno entre elementos de una serie simple.
+
 ## Anchos con nombre
 
 Para describir una medición de 12 bits se puede nombrar su ancho y el de los cuatro bits que identifican el canal. Las posiciones de los campos se cuentan desde el comienzo de la estructura y siguen el orden de bits del perfil.
@@ -79,16 +92,49 @@ En cada elemento, los bytes 2 y 3 quedan entre los dos campos. El tamaño total,
 
 ```ebnf
 ancho_propio = "DEFINE WIDTH" nombre "AS" positivo "BITS" fin
-espacio = "DEFINE SPACE" ( tamano | "OF LAYOUT" nombre ) nombre
-    [ "COUNT" positivo ] [ "ALIGN" positivo "BYTES" ] fin
+espacio = "DEFINE SPACE" ( reserva | inicial_breve | cadena ) fin
+reserva = ( tamano | "OF LAYOUT" nombre ) nombre
+    [ "COUNT" positivo ] [ "ALIGN" positivo "BYTES" ]
+inicial_breve = tamano nombre "WITH" dato { "," dato }
+cadena = nombre "WITH" texto
 inicial = "SET SPACE" ( dato | "VALUES" dato dato { dato } ) "IN" destino fin
 destino = nombre [ "AT INDEX" natural ] [ "FIELD" nombre ]
 etiqueta = "TAG" [ texto ] "TO SPACE" nombre fin
-estructura = "DEFINE LAYOUT" nombre "SIZE" positivo "BYTES" fin
-    campo { campo } "END LAYOUT" fin
+estructura = "DEFINE LAYOUT" nombre ( trazado | empaquetado ) "END LAYOUT" fin
+trazado = "SIZE" positivo "BYTES" fin campo { campo }
 campo = "FIELD" nombre "SIZE" tamano "AT OFFSET" natural ( "BITS" | "BYTES" ) fin
 sitio = "SPACE" nombre [ "AT INDEX" indice ] [ "FIELD" nombre ]
-indice = natural | reg
+indice = natural | variable
 ```
 
 `dato` se define en [Tablas y configuración](tablas.md). `VALUES` se aplica a una serie simple desde su inicio. En `DATA` los índices son literales. En `CODE` también se admite `AT INDEX REG i`. En una transferencia escalar se nombra el elemento de la serie y, para una estructura, el campo. Para pedir la dirección de toda la reserva basta su nombre.
+
+## Empaquetado opcional
+
+`PACKED` permite describir un formato compacto sin calcular los desplazamientos de cada campo. La regla solo afecta a ese `LAYOUT`.
+
+```text
+SECTION DATA
+DEFINE LAYOUT lectura PACKED MSB FIRST
+    FIELD canal SIZE 4 BITS
+    FIELD valor SIZE 12 BITS
+END LAYOUT
+DEFINE SPACE OF LAYOUT lectura muestra
+SET SPACE 10 IN muestra FIELD canal
+SET SPACE 291 IN muestra FIELD valor
+```
+
+```ebnf
+empaquetado = "PACKED" ( "MSB" | "LSB" ) "FIRST" fin
+    campo_compacto { campo_compacto }
+campo_compacto = "FIELD" nombre "SIZE" ( ancho | positivo "BITS" ) fin
+```
+
+Los campos ocupan posiciones consecutivas en el orden de declaración. `MSB FIRST` toma primero el bit alto de cada campo y llena el byte del bit 7 al 0. `LSB FIRST` toma primero el bit bajo y llena el byte del 0 al 7. El siguiente byte sigue en la dirección de memoria siguiente. Los bits libres del último byte quedan en cero. Cada elemento de una serie de estructuras empieza en un byte nuevo.
+
+| Orden explícito | `canal` | `valor` | Bytes en memoria |
+| --- | --- | --- | --- |
+| `MSB FIRST` | `0xA` | `0x123` | `A1 23` |
+| `LSB FIRST` | `0xA` | `0x123` | `3A 12` |
+
+El orden escrito prevalece dentro del formato, con independencia del orden nativo del procesador. Para una estructura con huecos o posiciones prescritas se usa la [forma con desplazamientos](datos.md#estructuras-con-posiciones-explícitas). Un programa que solo maneje números, textos o series puede prescindir de ambas formas.

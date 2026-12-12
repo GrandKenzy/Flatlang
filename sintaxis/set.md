@@ -2,13 +2,14 @@
 
 [Índice](README.md) · [Inicializadores](plan/datos.md) · [Movimiento](plan/movimiento.md)
 
-`SET` nombra primero la clase de destino. `IN` introduce el nombre local.
+`IN` introduce el destino. `SET SPACE` describe datos iniciales. En `CODE` basta con `SET` para asignar un inmediato a un local o registro. Si la reserva ya incluye [WITH](plan/datos.md#reserva-e-inicialización-en-una-línea), su valor inicial se declara en la misma línea.
 
 | Forma | Sección | Uso |
 | --- | --- | --- |
 | `SET SPACE "Ken" IN nombre` | `DATA` | Valor inicial de una reserva |
 | `SET SPACE VALUES 3 5 8 IN datos` | `DATA` | Inicialización de una serie |
 | `SET SPACE 5 IN datos AT INDEX 1` | `DATA` | Inicialización del segundo elemento |
+| `SET 42 IN total` | `CODE` | Inmediato en un local o registro ya declarado |
 | `SET REG 42 IN total` | `CODE` | Inmediato en un registro |
 
 ## Texto y terminador

@@ -1,0 +1,6 @@
+PHASE CONTRACT
+USE CONTRACT 1
+IMPORT ARCHITECTURE "ArchIntegrity.flang"
+
+SOURCE "sumar.flang"
+SOURCE "placa.flang"

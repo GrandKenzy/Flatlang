@@ -4,6 +4,8 @@
 
 Una ABI es el acuerdo binario entre quien llama y quien recibe la llamada. Para escribir una función en FlatLang basta con conocer su **firma** y contar con un perfil que publique la convención adecuada. La firma describe los argumentos y resultados. El perfil identifica las ubicaciones físicas, los requisitos de pila y los registros que pueden cambiar.
 
+En un proyecto se puede [publicar la firma una vez](fases.md#phasesystem). Cada fuente usa entonces la forma `CALL imprimir WITH ADDRESS OF saludo GIVING estado`. Esta ficha detalla la declaración explícita para describir una función nueva.
+
 ## Llamar a una función de C
 
 Esta unidad declara la función `puts` con el nombre local `imprimir`. El ejemplo presupone un perfil con una biblioteca lógica `"c"`, una ABI predeterminada para C y un `int` de 32 bits.

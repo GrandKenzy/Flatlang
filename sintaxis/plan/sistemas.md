@@ -12,6 +12,14 @@ El programa elige un servicio por su nombre. El perfil de sistema describe su se
 | Una operación de hardware del perfil | `REQUIRE FEATURE SYSTEM` | Por ejemplo, `READ SYSTEM REG` |
 | Una operación propia de una extensión | `REQUIRE EXTENSION` | `INVOKE` |
 
+Cuando el [descriptor de sistema](fases.md#phasesystem) publica `escribir`, la llamada se puede escribir en una línea.
+
+```text
+CALL escribir WITH 1, ADDRESS OF mensaje, 3 GIVING escritos
+```
+
+El siguiente ejemplo desarrolla la firma completa en una unidad aislada.
+
 ## Escribir tres bytes en Linux
 
 El ejemplo describe la interfaz directa de `write` en dos perfiles Linux de 64 bits. Ambos publican el nombre `"write"`. Se fija `"linux"` para documentar la dependencia. Cuando el perfil ya lo elige, se puede omitir la cabecera de contrato entera.

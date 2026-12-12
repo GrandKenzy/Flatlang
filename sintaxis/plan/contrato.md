@@ -2,6 +2,12 @@
 
 **Propuesta 1 · [Índice](../README.md)**
 
+El contrato es la parte que se conserva al cambiar de máquina. La [fuente cotidiana](fuente.md) expresa valores, memoria y secuencias. El [proyecto](fases.md) selecciona el proveedor de arquitectura y, cuando hace falta, el entorno. La selección se comparte entre archivos.
+
+La forma habitual de declarar el acumulador es `LOCAL W total WITH 0`. La duración del valor queda limitada al cuerpo que lo declara. El ancho permanece fijo en 32 bits. Una [directiva](rendimiento.md) puede exigir una propiedad del código final en los lugares donde ese coste importa.
+
+## Cuándo especificar registros
+
 Un programa puede pedir un registro de trabajo de 32 bits sin conocer el nombre de ningún registro físico. También puede nombrar un registro concreto cuando la elección forma parte del ejercicio.
 
 ```text
@@ -33,6 +39,10 @@ En ambos casos la declaración de ancho se puede leer y comprobar por separado. 
 | Servicios | Nombre, firma, llamada y recepción de resultados | Sistema, clave de servicio, selector y representación de errores |
 
 El programa portable depende de **capacidades declaradas**. Dos perfiles pueden compartir una fuente si ofrecen las vistas, los tamaños y las formas que esa fuente pide. La portabilidad de la escritura deja abierta la representación binaria de cada destino.
+
+## Estabilidad del contrato
+
+La versión 1 está en diseño. Al fijarla, una fuente válida conservará sus palabras, tamaños, orden de operandos, significado y dependencias declaradas. Una arquitectura nueva aporta [enlaces y capacidades](enlaces.md) al mismo contrato. Las extensiones usan su propio nombre y versión. Los perfiles pueden cambiar la codificación y la ubicación de los valores dentro de los límites que expresa la fuente. La revisión de un paquete de destino se identifica por separado de la versión del lenguaje.
 
 ## Tres decisiones que se ven en el texto
 

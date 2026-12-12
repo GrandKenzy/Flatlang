@@ -1,36 +1,56 @@
 # FlatLang
 
-**Borrador del contrato de sintaxis 1** · [Manual completo](sintaxis/README.md) · [Gramática](sintaxis/plan/gramatica.md) · [Ejemplos](sintaxis/plan/ejemplos.md)
+Un lenguaje de bajo nivel para escribir **qué datos se mueven y qué operación se necesita**. Los detalles de cada procesador se declaran una vez por destino. La fuente puede elegir un registro concreto cuando vale la pena fijarlo.
 
-FlatLang es una propuesta de lenguaje de bajo nivel con instrucciones descriptivas. Cada línea deja ver si el programa trabaja con un valor, una dirección, un registro o un espacio de memoria.
+[Manual de sintaxis](sintaxis/README.md) · [Ejemplos en archivos](ejemplos/README.md) · [Contrato 1](sintaxis/plan/contrato.md)
+
+## Una misma secuencia para distintas máquinas
+
+```text
+SECTION CODE
+EXPORT SEQUENCE sumar
+
+DEFINE SEQUENCE sumar
+    TAKES datos AS SERIES OF W
+    RETURNS W
+    PREFER INLINE
+    REQUIRE NO SPILLS
+
+    LOCAL W total WITH 0
+    FOR EACH muestra IN datos
+        ADD muestra TO total
+    END FOR
+    RETURN total
+END SEQUENCE
+```
+
+`datos` aporta el ancho y la cantidad de muestras. El destino puede elegir dónde mantener `total`. `PREFER INLINE` expresa una preferencia. `REQUIRE NO SPILLS` pide una garantía sobre los temporales. Para una secuencia sin restricciones de rendimiento se omiten ambas líneas.
+
+La unidad que la usa se ocupa de los datos y de la llamada.
 
 ```text
 SECTION DATA
-DEFINE SPACE W contador
-SET SPACE 1 IN contador
+DEFINE SPACE W muestras WITH 3, 5, 8, 13
+DEFINE SPACE mensaje WITH "Suma correcta"
 
 SECTION CODE
-DEFINE REG FOR ROLE WORK 0 AS total
-PROPERTY total SIZE W
+LOCAL W suma
+LOCAL W estado
 
-DEFINE POINT inicio
-    LOAD SPACE contador IN REG total
-    ADD 1 TO REG total
-    STORE REG total IN SPACE contador
-    GOP inicio
+CALL sumar WITH muestras GIVING suma
+IF suma IS EQUAL TO 29
+    CALL imprimir WITH ADDRESS OF mensaje GIVING estado
+END IF
 ```
 
-El programa pide un registro de trabajo de 32 bits. El perfil de destino le asigna una vista física. Para elegirla directamente se puede escribir [DEFINE REG por ID](sintaxis/plan/registros.md#elegir-por-id).
+## Tres fases, una configuración por proyecto
 
-## Por dónde empezar
-
-| Objetivo | Lectura |
+| Fase | Qué se escribe una vez |
 | --- | --- |
-| Entender la parte fija del lenguaje | [Contrato](sintaxis/plan/contrato.md) y [orden de las secciones](sintaxis/plan/gramatica.md#secciones-y-orden) |
-| Seguir datos y saltos | [Suma de cuatro muestras](sintaxis/plan/ejemplos.md#sumar-cuatro-muestras) |
-| Declarar una biblioteca o publicar una secuencia | [Funciones y ABI](sintaxis/plan/abi.md) |
-| Usar un servicio del entorno | [Ejemplo de escritura](sintaxis/plan/sistemas.md#escribir-tres-bytes-en-linux) |
-| Describir una arquitectura | [Perfil RIF](sintaxis/plan/rif.md), [interfaces](sintaxis/plan/perfil-interfaces.md) y [transporte](sintaxis/plan/transporte.md) |
-| Revisar una fuente o una firma | [Guía de revisión](sintaxis/plan/revision.md) |
+| [PhaseArchitecture](ejemplos/ArchIntegrity.flang) | El proveedor de arquitectura, en fuente `.rif` o como `.pack` |
+| [PhaseSystem](ejemplos/SystemIntegrity.flang) | Las funciones y servicios del entorno. Se puede omitir en bare metal. |
+| [PhaseContract](ejemplos/Flat.flang) | La versión de FlatLang, los descriptores y las fuentes que forman el proyecto |
 
-El repositorio contiene la propuesta de sintaxis y ejemplos para su revisión. Los fragmentos de perfil son declaraciones ilustrativas. El alcance actual termina antes de la implementación del compilador y sus destinos.
+[Comparar los dos destinos bare metal](ejemplos/README.md#cambiar-de-arquitectura) · [Escribir un programa](sintaxis/plan/fuente.md) · [Publicar otra arquitectura](sintaxis/plan/enlaces.md) · [Trabajar con una ABI](sintaxis/plan/abi.md)
+
+**Estado del proyecto.** Borrador de sintaxis. Los ejemplos ilustran el contrato propuesto. El compilador, los perfiles ejecutables y las mediciones de rendimiento quedan pendientes.

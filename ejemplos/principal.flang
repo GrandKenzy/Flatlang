@@ -1,0 +1,12 @@
+SECTION DATA
+DEFINE SPACE W muestras WITH 3, 5, 8, 13
+DEFINE SPACE mensaje WITH "Suma correcta"
+
+SECTION CODE
+LOCAL W suma
+LOCAL W estado
+
+CALL sumar WITH muestras GIVING suma
+IF suma IS EQUAL TO 29
+    CALL imprimir WITH ADDRESS OF mensaje GIVING estado
+END IF

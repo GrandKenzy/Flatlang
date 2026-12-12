@@ -2,7 +2,7 @@
 
 [Índice](../README.md) · [Contrato](contrato.md) · [Ejemplos](ejemplos.md)
 
-Esta ficha propone qué información necesita FlatLang para describir un destino. Se puede publicar usando bloques y tablas de RIF o con otro proveedor que conserve los mismos campos.
+Esta ficha está dirigida a quien prepara [ArchIntegrity.flang](fases.md#phasearchitecture). El usuario del [programa](fuente.md) comparte el perfil del proyecto. Aquí se propone qué información necesita FlatLang para describir un destino. Se puede publicar usando bloques y tablas de RIF o con otro proveedor que conserve los mismos campos.
 
 **Estado de la propuesta.** `@block config`, `@block linker`, los bloques genéricos y `@TABLE` son formas de RIF usadas como referencia. `@block flatlang`, las claves que contiene y los esquemas `Flat…` de esta página son propuestas de FlatLang. Los fragmentos muestran declaraciones de ejemplo. Un destino ensamblable requiere además las Rules correspondientes.
 

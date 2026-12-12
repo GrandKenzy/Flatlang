@@ -2,7 +2,7 @@
 
 [Índice](../README.md) · [Gramática](gramatica.md) · [Contrato](contrato.md)
 
-Estos ejemplos son muestras de escritura para revisar el borrador. Los perfiles de la primera sección son ilustrativos.
+Estos ejemplos son muestras de escritura para revisar el borrador. Los perfiles de la primera sección son ilustrativos. Para empezar con la escritura cotidiana, abre [los ejemplos del proyecto](../../ejemplos/README.md). Los siguientes casos muestran la elección explícita de registros.
 
 ## Un contador en dos perfiles
 
@@ -69,6 +69,8 @@ El perfil A usa la [tabla de vistas de ejemplo](rif.md#tablas-del-perfil). Con B
 Para fijar el registro en B, la pareja de declaraciones sería `DEFINE REG 3 T3` y `PROPERTY T3 SIZE W`. El resto de las líneas usaría `REG T3`. El perfil A no publica esa vista. Esto permite reconocer exactamente dónde la fuente pasa a depender del destino.
 
 ## Sumar cuatro muestras
+
+La variante [por valores](../../ejemplos/sumar.flang) comparte la secuencia entre destinos. Aquí se muestran el índice, el registro temporal y los puntos de salto de forma explícita.
 
 ```text
 SECTION CONTRACT

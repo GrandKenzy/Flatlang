@@ -8,6 +8,10 @@ La guía se puede usar con una fuente escrita en papel. Permite localizar la reg
 
 | Cuando una línea empieza por… | Revisar |
 | --- | --- |
+| `PHASE`, `IMPORT ARCHITECTURE`, `IMPORT SYSTEM`, `EXPOSE`, `SOURCE` | [Configuración del proyecto](fases.md) |
+| `IMPORT RIF`, `BIND FORM` | [Enlaces de arquitectura](enlaces.md) |
+| `LOCAL`, `TAKES`, `RETURNS`, `CALL nombre`, `FOR EACH`, `IF` | [Fuente y firmas de valores](fuente.md) |
+| `REQUIRE NO`, `PREFER INLINE` | [Restricciones de coste](rendimiento.md) |
 | `SECTION`, `USE CONTRACT`, `ENTRY POINT` | [Orden de la unidad](gramatica.md#secciones-y-orden) |
 | `REQUIRE FEATURE`, `REQUIRE EXTENSION`, `INVOKE` | [Capacidades y extensiones](extensiones.md) |
 | `USE TABLE`, `USE CONFIG`, `DEFINE CONSTANT`, `DEFINE TABLE` | [Metadatos](tablas.md) |
@@ -39,6 +43,19 @@ La guía se puede usar con una fuente escrita en papel. Permite localizar la reg
 | Perfil | `USE SYSTEM "linux"` y llamada a un servicio ausente | El sistema seleccionado debe publicar la clave del servicio. |
 | Transporte | Un `RESULT` de 64 bits repartido en dos partes de 32 | La llamada declara una salida de 64 bits. |
 | Transporte | Dos resultados de 32 bits con un solo destino de 64 | La llamada requiere dos posiciones de salida, incluso si suma el mismo número de bits. |
+
+## Casos de portabilidad
+
+| Caso | Lectura esperada |
+| --- | --- |
+| El archivo raíz declara dos arquitecturas | Se elige una por proyecto. Las fuentes pueden figurar en varios proyectos. |
+| El perfil contiene servicios y falta `IMPORT SYSTEM` en el proyecto | Los alias de servicios quedan fuera del ámbito del proyecto. |
+| Una declaración local repite un alias publicado con `EXPOSE` | Conflicto de nombres. |
+| `CALL sumar WITH muestras GIVING suma` y la serie es `MW` | Se esperaba una serie `W`. El ancho es parte de la firma. |
+| `ADD 1 TO contador` con `contador` en memoria | Usar un local con `LOAD` y `STORE` para hacer visibles ambos accesos. |
+| `PREFER INLINE` con una llamada que se conserva | La preferencia permite ese resultado. |
+| `REQUIRE NO SPILLS` y el perfil necesita guardar un temporal por falta de registros | No se cumple la garantía solicitada. |
+| `PACKED MSB FIRST` con dos campos de 4 y 12 bits | Para `0xA` y `0x123` se esperan los bytes `A1 23`. |
 
 ## Recorrido de una firma
 

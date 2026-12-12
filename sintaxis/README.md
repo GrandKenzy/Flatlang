@@ -1,24 +1,35 @@
 # Sintaxis de FlatLang
 
-FlatLang permite nombrar el lugar donde vive cada dato. En este ejemplo, `contador` es memoria y `total` es un registro. La lectura y la escritura aparecen en líneas distintas.
+[Proyecto de ejemplo](../ejemplos/README.md) · [Uso cotidiano](plan/fuente.md) · [Fases](plan/fases.md) · [Gramática](plan/gramatica.md)
+
+## Empieza por la fuente
 
 ```text
 SECTION DATA
-DEFINE SPACE W contador
-SET SPACE 1 IN contador
+DEFINE SPACE W muestras WITH 3, 5, 8, 13
+DEFINE SPACE mensaje WITH "Suma correcta"
 
 SECTION CODE
-DEFINE REG FOR ROLE WORK 0 AS total
-PROPERTY total SIZE W
+LOCAL W suma
+LOCAL W estado
 
-DEFINE POINT inicio
-    LOAD SPACE contador IN REG total
-    ADD 1 TO REG total
-    STORE REG total IN SPACE contador
-    GOP inicio
+CALL sumar WITH muestras GIVING suma
+IF suma IS EQUAL TO 29
+    CALL imprimir WITH ADDRESS OF mensaje GIVING estado
+END IF
 ```
 
-El ejemplo usa la **propuesta de contrato 1**. La palabra `WORK` identifica el uso del registro y `0` su posición dentro de ese grupo. El [mismo programa en dos perfiles](plan/ejemplos.md) muestra qué cambia al elegir otra arquitectura.
+La secuencia [sumar](../ejemplos/sumar.flang) y la función [imprimir](../ejemplos/SystemIntegrity.flang) ya tienen una firma. El mismo vocabulario sirve para cambiar el destino sin redeclarar los registros en cada archivo. Para un acceso concreto se admiten [LOAD y STORE](plan/movimiento.md) y [vistas físicas](plan/registros.md).
+
+## Elige por dónde seguir
+
+| Quiero… | Referencia |
+| --- | --- |
+| Escribir un programa con locales, series, condiciones y llamadas | [Fuente](plan/fuente.md) |
+| Configurar una arquitectura y, si corresponde, un sistema | [Las tres fases](plan/fases.md) |
+| Expresar una preferencia o exigir una propiedad del código | [Rendimiento](plan/rendimiento.md) |
+| Empaquetar campos de bits solo donde se necesitan | [PACKED](plan/datos.md#empaquetado-opcional) |
+| Conectar un destino RIF al lenguaje | [Enlaces](plan/enlaces.md) |
 
 ## Fichas rápidas
 
@@ -49,4 +60,4 @@ El contrato 1 es un borrador. Describe cómo escribir declaraciones, operandos, 
 
 La selección de ABI y de sistema es opcional cuando el perfil ya las proporciona. Una llamada puede declarar la firma y dejar los detalles físicos en el destino.
 
-Para empezar por el código, lee [la secuencia que suma cuatro muestras](plan/ejemplos.md#sumar-cuatro-muestras). Para diseñar un destino, empieza por [el contrato](plan/contrato.md).
+Para estudiar los registros y saltos en detalle, lee [la variante con registros explícitos](plan/ejemplos.md#sumar-cuatro-muestras).

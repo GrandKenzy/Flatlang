@@ -39,17 +39,17 @@ Las dos lecturas de datos nombran el tercer elemento. El índice cuenta elemento
 
 ```ebnf
 movimiento = asignacion | copia | carga | escritura | direccion | conversion
-asignacion = "SET REG" inmediato "IN" nombre
-copia = "COPY" reg "TO" reg
-carga = "LOAD" acceso "IN" reg
-escritura = "STORE" reg "IN" acceso
-acceso = [ "VOLATILE" ] ( sitio | memoria )
-memoria = "MEMORY" tamano "AT" reg [ "OFFSET" entero "BYTES" ]
-direccion = "LOAD ADDRESS OF" sitio "IN" reg
-conversion = ( "ZERO EXTEND" | "SIGN EXTEND" | "TRUNCATE" ) reg "TO" reg
+asignacion = "SET" [ "REG" ] inmediato "IN" nombre
+copia = "COPY" variable "TO" variable
+carga = "LOAD" acceso "IN" variable
+escritura = "STORE" variable "IN" acceso
+acceso = [ "VOLATILE" ] ( lugar | memoria )
+memoria = "MEMORY" tamano "AT" variable [ "OFFSET" entero "BYTES" ]
+direccion = "LOAD ADDRESS OF" lugar "IN" variable
+conversion = ( "ZERO EXTEND" | "SIGN EXTEND" | "TRUNCATE" ) variable "TO" variable
 ```
 
-`sitio` admite los índices y campos de [Datos](datos.md). El registro de dirección lleva `SIZE ADDRESS`. Un desplazamiento puede llevar signo, como `OFFSET -4 BYTES`. `VOLATILE` es un calificador explícito del acceso. La forma `LOAD VOLATILE MEMORY LW AT REG cursor IN REG dato` identifica una lectura de un byte.
+Las formas `variable` y `lugar` permiten escribir [el nombre directamente](fuente.md#valores-locales-y-memoria), como en `LOAD contador IN total` y `STORE total IN contador`. `SET REG` exige que el nombre sea un registro. `SET` sin calificador se dirige a un local o registro. El acceso admite los índices y campos de [Datos](datos.md). La dirección requiere el tamaño `ADDRESS`. Un desplazamiento puede llevar signo, como `OFFSET -4 BYTES`. `VOLATILE` es un calificador explícito del acceso. La forma `LOAD VOLATILE MEMORY LW AT REG cursor IN REG dato` identifica una lectura de un byte.
 
 ## Pasar datos a una interfaz
 
