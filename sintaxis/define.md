@@ -2,14 +2,25 @@
 
 `DEFINE` introduce un nombre asociado a una ubicación de datos o de código.
 
-## Reservar bytes
+## Reservar espacio
 
 ```text
 SECTION DATA
-DEFINE SPACE 8 nombre
+DEFINE SPACE W nombre
 ```
 
-`DEFINE SPACE <cantidad> <nombre>` reserva exactamente `cantidad` bytes consecutivos y da un nombre al comienzo del espacio. La cantidad se expresa en bytes, no en caracteres. Reservar espacio no añade un terminador de texto ni fija el contenido de sus bytes. La alineación y la dirección final quedan por especificar.
+`DEFINE SPACE <tamaño> <nombre>` reserva un espacio del tamaño indicado. Los tamaños son:
+
+| Nombre | Significado | Bits | Bytes |
+| --- | --- | ---: | ---: |
+| `LW` | Little Word | 8 | 1 |
+| `MW` | Middle Word | 16 | 2 |
+| `W` | Word | 32 | 4 |
+| `BW` | Big Word | 64 | 8 |
+
+Los tamaños se expresan en **bits**. El ejemplo anterior `DEFINE SPACE 8 nombre` pretendía reservar 8 bits, no 8 bytes; con los nombres nuevos se escribe `DEFINE SPACE LW nombre`.
+
+Cada `SPACE` comienza lleno de ceros. `DEFINE SPACE W nombre` crea cuatro bytes `00 00 00 00`. Una inicialización posterior mediante [SET](set.md) reemplaza los bytes correspondientes y los demás siguen en cero. La alineación y la dirección final quedan por definir.
 
 ## Marcar un punto de código
 
