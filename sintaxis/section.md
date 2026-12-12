@@ -19,12 +19,14 @@ SECTION CODE
 
 ```text
 SECTION DATA
-DEFINE SPACE 8 nombre
+DEFINE SPACE W nombre
 SET "Ken" IN nombre
 
 SECTION CODE
 DEFINE POINT mipunto
     GOP mipunto
 ```
+
+`W` reserva 32 bits: los bytes numéricos de `Ken` y el cero final ocupan todo el espacio.
 
 Véanse [DEFINE](define.md), [SET](set.md) y [GOP](gop.md).
