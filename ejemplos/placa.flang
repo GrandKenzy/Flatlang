@@ -1,9 +1,0 @@
-SECTION DATA
-DEFINE SPACE W muestras WITH 3, 5, 8, 13
-DEFINE SPACE W resultado
-
-SECTION CODE
-CALL sumar WITH muestras GIVING resultado
-
-DEFINE POINT espera
-    GOP espera

@@ -1,7 +1,0 @@
-PHASE CONTRACT
-USE CONTRACT 1
-IMPORT ARCHITECTURE "ArchIntegrity.flang"
-IMPORT SYSTEM "SystemIntegrity.flang"
-
-SOURCE "sumar.flang"
-SOURCE "principal.flang"
