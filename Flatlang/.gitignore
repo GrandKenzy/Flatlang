@@ -1,0 +1,11 @@
+/build*/
+/example/flang.bin
+/example/memory/*.fmem
+/example/memory/*.bin
+*.o
+*.obj
+*.exe
+*.dll
+*.a
+*.lib
+__pycache__/

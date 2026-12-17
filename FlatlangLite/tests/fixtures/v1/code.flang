@@ -1,0 +1,5 @@
+Emit RAX Stop
+Emit RBX Stop
+Emit 123 Stop
+Emit 0x1234 Stop
+Tail

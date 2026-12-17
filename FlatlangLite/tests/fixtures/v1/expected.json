@@ -1,0 +1,9 @@
+{
+  "data_bits": 24,
+  "data_hex": "a5 d1 3b",
+  "code_bits": 65,
+  "code_bitstring": "10100000000101000000111011000001111011101100010011010000010010101",
+  "code_hex": "a0 14 0e c1 ee c4 d0 4a 80",
+  "binary_bits": 89,
+  "binary_hex": "a5 d1 3b a0 14 0e c1 ee c4 d0 4a 80"
+}

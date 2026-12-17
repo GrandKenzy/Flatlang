@@ -1,0 +1,7 @@
+push RAX
+numero_le 0x1234
+numero_be 4660
+corregir
+elegir RAX
+elegir 123
+elegir 4660

@@ -1,0 +1,6 @@
+LMEM "registros.fmem"
+
+RULE emit:
+    IFSLOT $Registros.nombre
+        PUT ?bits
+    ENDIFSLOT

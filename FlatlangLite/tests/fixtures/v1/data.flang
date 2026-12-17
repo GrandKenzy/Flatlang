@@ -1,0 +1,6 @@
+HEADER W8 = 165
+TEXT W16 = "Ñ;" ; El punto y coma del string pertenece al dato.
+SCRATCH W8 = 255
+
+PUSH HEADER
+PUSH TEXT

@@ -1,0 +1,45 @@
+@TABLE Registers
+| name | prefix | code |
+| RAX  | 0xA0   | 000  |
+| RBX  | 0xA0   | 011  |
+@END
+
+RULE Emit:
+    BYTE 0xFF
+    JUMPIF $Registers.name
+        JUMP Register
+    JUMPELIF IMM W8
+        JUMP Small
+    JUMPELSE
+        JUMP Wide
+    JUMPEND
+    BYTE 0xEE
+
+POINT Register:
+    IFSLOT $Registers.name
+        REPLACE W8 0 ?prefix
+        PUT ?code
+    ENDIFSLOT
+    SLOT Stop, Stop
+
+POINT Small:
+    IFSLOT IMM W8
+        REPLACE W8 0 0xB0
+        PUT ?value
+    ENDIFSLOT
+    SLOT Stop
+
+POINT Wide:
+    IFSLOT IMM W16
+        REPLACE W8 0 0xB1
+        PUT ?value LE
+    ELSESLOT
+        FERROR "Se esperaba un registro o un inmediato de hasta 16 bits"
+    ENDIFSLOT
+    SLOT Stop
+
+POINT Stop:
+    NOTHING EMPTY
+
+RULE Tail:
+    THREE 101

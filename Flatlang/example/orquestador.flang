@@ -1,0 +1,63 @@
+@TABLE MiTabla
+| nombre | LO | HI | SIZE   | permiso | opcode |
+| RAX    | 0  | 0  | ZERO64 | 10      | 000    |
+@END
+
+POINT Nuevo: ; puede ocupar un SLOT declarado por una regla
+    BYTE 0x02
+
+POINT Other:
+    BYTE 0x03
+
+RULE push:
+    BIT 0
+    NIBBLE 1010
+
+    ; push RAX consume RAX y emite los tres bits de su opcode.
+    IFSLOT $MiTabla.nombre
+        PUT ?opcode
+    ENDIFSLOT
+
+; Captura un entero sin signo y emite dos bytes.
+RULE numero_le:
+    IFSLOT IMM ZERO16
+        PUT ?value LE
+    ENDIFSLOT
+
+RULE numero_be:
+    IFSLOT IMM ZERO16
+        PUT ?value BE
+    ENDIFSLOT
+
+RULE corregir:
+    BYTE 0xFF
+    REPLACE 1 0 0
+
+; Las condiciones inspeccionan. El destino consume el operando.
+RULE elegir:
+    JUMPIF $MiTabla.nombre
+        JUMP Registro
+    JUMPELIF IMM ZERO8
+        JUMP Numero
+    JUMPELSE
+        JUMP NumeroGrande
+    JUMPEND
+
+POINT Registro:
+    BIT 0
+    NIBBLE 1010
+    IFSLOT $MiTabla.nombre
+        PUT ?opcode
+    ENDIFSLOT
+
+POINT Numero:
+    IFSLOT IMM ZERO8
+        PUT ?value
+    ENDIFSLOT
+
+POINT NumeroGrande:
+    IFSLOT IMM ZERO16
+        PUT ?value LE
+    ELSESLOT
+        FERROR "Se esperaba un registro o un inmediato de hasta 16 bits"
+    ENDIFSLOT

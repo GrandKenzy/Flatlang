@@ -1,0 +1,5 @@
+@TABLE Registros
+| nombre | bits |
+| RAX | 0xA5 |
+| RBX | 0x5A |
+@END
