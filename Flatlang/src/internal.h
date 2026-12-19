@@ -29,6 +29,7 @@ typedef struct {
 } FlIndex;
 typedef struct { const char *name; FlBits bits; } FlDefinition;
 typedef struct { const char *name; size_t width; } FlEmitter;
+typedef struct FlChangedColumn FlChangedColumn;
 typedef struct { const char *name; FlBits bits; size_t natural_bits; } FlData;
 typedef struct {
     const char *name;
@@ -38,11 +39,14 @@ typedef struct {
     const FlPackage *package;
     const uint8_t *packed_columns, *packed_cells, *packed_indexes;
     size_t row_count;
+    bool writable;
+    FlChangedColumn *changes;
 } FlTable;
 
 enum {
     OP_BITS = 1, OP_SLOT, OP_IF, OP_ELSE, OP_END, OP_BRANCH,
-    OP_PUT, OP_IF_IMM, OP_PUT_IMM, OP_REPLACE, OP_POINT_JUMP, OP_FERROR
+    OP_PUT, OP_IF_IMM, OP_PUT_IMM, OP_REPLACE, OP_POINT_JUMP, OP_FERROR,
+    OP_SET, OP_SET_FIELD
 };
 enum { ORDER_RAW, ORDER_BE, ORDER_LE };
 enum { CONTEXT_NONE, CONTEXT_TABLE, CONTEXT_IMM };
@@ -93,6 +97,8 @@ struct FlContext {
     const char *base_directory;
     FlVector dependencies; /* const char *; packages and table-only sources */
     bool tables_only;
+    FlIndex directive_prefixes;
+    FlVector directive_states;
 };
 
 void *fl_alloc(FlContext *c, size_t bytes);
@@ -131,16 +137,22 @@ size_t fl_width(FlContext *c, FlText token, bool immediate);
 FlBits fl_operand(FlContext *c, FlText token);
 FlBits fl_initial_value(FlContext *c, FlText token, size_t width, size_t *natural);
 const char *fl_message(FlContext *c, FlText token);
+const char *fl_string_literal(FlContext *c, FlText token, const char *label);
 
 void fl_parse_core(FlContext *c, FlSource source);
 void fl_parse_data(FlContext *c, FlSource source);
 void fl_parse_orchestrator(FlContext *c, FlSource source);
+bool fl_directive(FlContext *c, FlText line);
+void fl_import_directive(FlContext *c, const char *header, const char *prefix);
+void fl_project_directive(FlContext *c, FlText line, const char *base);
+const char *fl_quoted_path(FlContext *c, FlText token, const char *label);
 size_t fl_column(FlContext *c, const FlTable *table, const char *name);
 size_t fl_table_match(FlContext *c, FlTable *table, size_t column, const char *value);
 const char *fl_cell(const FlTable *table, size_t row, size_t column);
 const char *fl_column_name(const FlTable *table, size_t column);
 FlBits fl_table_pattern(FlContext *c, const FlTable *table, size_t row, size_t column, const char *operation);
 void fl_table_row(FlContext *c, FlTable *table, FlText line);
+void fl_table_set(FlContext *c, FlTable *table, size_t row, size_t column, FlBits value);
 void fl_program_init(FlContext *c, FlProgram *p);
 void fl_compile_block(FlContext *c, FlBlock *block);
 void fl_emit_line(FlContext *c, FlText line, FlBits *out);
@@ -154,6 +166,7 @@ bool fl_path_equal(const char *left, const char *right);
 FlSource fl_file_read(FlContext *c, const char *path);
 FlSource fl_file_read_exact(FlContext *c, const char *path);
 bool fl_file_write(const char *path, const uint8_t *data, size_t length);
+bool fl_file_touch(FlContext *c, const char *path);
 char **fl_arguments(int *argc, char **argv);
 void fl_arguments_free(int argc, char **argv);
 void fl_load_project(FlContext *c, const char *linker, FlSource sources[4]);

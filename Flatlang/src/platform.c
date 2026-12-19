@@ -136,6 +136,16 @@ char **fl_arguments(int *argc, char **argv) { (void)argc; return argv; }
 void fl_arguments_free(int argc, char **argv) { (void)argc; (void)argv; }
 #endif
 
+bool fl_file_touch(FlContext *c, const char *path) {
+#ifdef _WIN32
+    FILE *file = open_file(c, path, L"ab");
+#else
+    FILE *file = open_file(c, path, "ab");
+#endif
+    if (!file) return false;
+    return fclose(file) == 0;
+}
+
 const char *fl_path_parent(FlContext *c, const char *path) {
     const char *last = NULL;
     for (const char *at = path; *at; ++at) if (*at == '/' || *at == '\\') last = at;

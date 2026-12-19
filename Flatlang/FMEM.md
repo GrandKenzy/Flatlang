@@ -1,7 +1,7 @@
 # Paquetes de tablas y LMEM
 
 Un archivo `.fmem` contiene tablas listas para consultar durante la compilación.
-El generador admite exclusivamente bloques `@TABLE` completos y comentarios.
+El generador C admite bloques `@TABLE` y `@DTABLE` completos y comentarios.
 Puede unir varias fuentes, en el orden de sus argumentos. Rechaza reglas,
 puntos, `LMEM` y otras instrucciones; no ejecuta lógica de ORCH ni CODE.
 
@@ -69,6 +69,46 @@ binario final siguen procediendo de PUSH y de las reglas invocadas por CODE.
 Los paquetes cargados se registran como dependencias y quedan protegidos frente
 a una salida que intente sobrescribirlos. Un paquete inválido impide compilar y
 no modifica una salida previa.
+
+## Tablas mutables en C
+
+`@TABLE` conserva la semántica de solo lectura de V1. El escritor elige V2 si
+hay al menos una `@DTABLE`. Un mismo paquete puede contener ambos tipos y `LMEM`
+lee las dos versiones. FlatlangLite permanece en V1.
+
+```flang
+@DTABLE Estado
+| nombre  | id       |
+| default | 00000000 |
+@END
+
+RULE Cambiar:
+    IFSLOT $Estado.nombre
+        SET ?id 1
+        PUT ?id
+    ENDIFSLOT
+```
+
+En CODE, `Cambiar default` escribe un uno en la celda de ocho bits y emite
+`01` hexadecimal mediante `PUT`. `SET` por sí solo no emite bits.
+
+* `SET ?destino dato` escribe en la fila activa de `IFSLOT`, `ELIFSLOT`,
+  `JUMPIF` o `JUMPELIF`. El contexto activo debe ser una fila de `@DTABLE`.
+* Se admiten literales de bits o hexadecimales, etiquetas de CORE o DATA y
+  `?otroCampo` de la misma fila. La celda de destino debe ser binaria o
+  hexadecimal. Las palabras son de solo lectura.
+* El ancho inicial de cada celda es fijo. Un valor corto se completa con
+  ceros a la izquierda. Un valor más ancho falla incluso si comienza con ceros.
+  Para búsquedas posteriores se conserva la base del destino y su ancho.
+  En hexadecimal se usa el prefijo `0x` y dígitos `A` a `F` en mayúsculas.
+* Los cambios se ven en las operaciones siguientes de la misma compilación,
+  incluidas las lecturas de `PUT` y `REPLACE`. El archivo original se conserva.
+  Una nueva compilación parte de los valores iniciales.
+* La primera escritura en una columna crea un array de punteros a filas.
+  Solo se reservan texto y bits privados para cada celda modificada. Las
+  consultas de las demás columnas mantienen sus índices. El índice de la
+  columna editada se reconstruye al buscar en ella, reutilizando sus buckets
+  y conservando la primera coincidencia en caso de claves repetidas.
 
 ## API y almacenamiento
 

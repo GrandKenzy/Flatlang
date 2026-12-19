@@ -1,0 +1,9 @@
+@block config:
+    enabled 00000001
+    mode fast
+@blockend
+
+@block opcodes:
+    nop 0x90
+    ret 0xC3
+@blockend

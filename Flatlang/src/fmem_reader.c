@@ -72,9 +72,13 @@ static void indexes(FlContext *c, const FlTable *t) {
 void fl_read_package(FlContext *c, FlSource source) {
     const uint8_t *bytes = (const uint8_t *)source.text;
     if (source.length < FM_HEADER || memcmp(bytes, "FLMEM\0\r\n", 8) ||
-        fl_mem_u64(bytes + 8) != 1 || fl_mem_u64(bytes + 16) != source.length ||
+        fl_mem_u64(bytes + 16) != source.length ||
         fl_mem_u64(bytes + 56))
         fl_fail(c, "FMEM: cabecera, versión o tamaño inválido");
+    uint64_t version = fl_mem_u64(bytes + 8);
+    if (version != 1 && version != 2) fl_fail(c, "FMEM: versión o flags no admitidos");
+    size_t stride = version == 2 ? FM_TABLE_V2 : FM_TABLE;
+    bool any_writable = false;
     FlPackage *p = fl_alloc(c, sizeof(*p));
     p->bytes = bytes; p->length = source.length;
     p->table_count = fl_mem_size(c, fl_mem_u64(bytes + 24));
@@ -84,15 +88,21 @@ void fl_read_package(FlContext *c, FlSource source) {
         fl_fail(c, "FMEM: directorio de cadenas inválido");
     p->strings = FM_HEADER;
     p->tables = FM_HEADER + p->string_count * FM_STRING;
-    if (fl_mem_u64(bytes + 48) != p->tables || p->table_count > (p->length - p->tables) / FM_TABLE)
+    if (fl_mem_u64(bytes + 48) != p->tables || p->table_count > (p->length - p->tables) / stride)
         fl_fail(c, "FMEM: directorio de tablas inválido");
-    p->data_start = p->tables + p->table_count * FM_TABLE;
+    p->data_start = p->tables + p->table_count * stride;
     strings(c, p);
     for (size_t id = 0; id < p->table_count; ++id) {
-        const uint8_t *r = bytes + p->tables + id * FM_TABLE;
+        const uint8_t *r = bytes + p->tables + id * stride;
         uint64_t name = fl_mem_u64(r);
         fl_mem_record(c, p, name);
         FlTable t = {0};
+        if (version == 2) {
+            uint64_t flags = fl_mem_u64(r + 48);
+            if (flags & ~FM_WRITABLE) fl_fail(c, "FMEM: flags de tabla no admitidos");
+            t.writable = (flags & FM_WRITABLE) != 0;
+            any_writable |= t.writable;
+        }
         t.package = p;
         t.name = fl_mem_text(p, name);
         t.columns.length = fl_mem_size(c, fl_mem_u64(r + 8));
@@ -121,4 +131,5 @@ void fl_read_package(FlContext *c, FlSource source) {
         fl_index_insert(c, &c->table_names, t.name, c->tables.length);
         fl_vector_push(c, &c->tables, &t);
     }
+    if (version == 2 && !any_writable) fl_fail(c, "FMEM: V2 sin tablas mutables");
 }

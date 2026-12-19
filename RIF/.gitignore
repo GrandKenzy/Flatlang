@@ -1,0 +1,6 @@
+/example/*.bin
+/build*/
+*.o
+*.obj
+*.exe
+__pycache__/

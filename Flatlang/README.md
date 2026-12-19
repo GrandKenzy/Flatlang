@@ -38,7 +38,7 @@ devuelven 2. Una compilación fallida no escribe el binario.
 
 ## Lenguaje conservado
 
-El linker enumera exactamente cuatro archivos, en este orden:
+El linker enumera cuatro archivos obligatorios, en este orden:
 
 ```text
 DATA data.flang
@@ -46,6 +46,10 @@ CORE core.flang
 ORCH orquestador.flang
 CODE code.flang
 ```
+
+Después admite entradas opcionales `DIRECTIVE "ruta/header.h" PREFIJO` para
+extensiones C compiladas junto con el motor mediante `FL_PROJECT_LINKER`.
+El ejemplo [RIF](../RIF/README.md) muestra cómo construirlas y llamarlas en ORCH.
 
 Las rutas relativas se resuelven junto al manifiesto. Las fuentes son UTF-8;
 los strings de DATA representan bytes Latin-1. La salida concatena las reservas
@@ -81,7 +85,8 @@ columnas se crean en la primera consulta. No hay dependencia de SQLite.
 | `tables.c`, `orchestrator.c`, `program.c` | Tablas, bloques y compilación a instrucciones |
 | `fmem_format.c`, `fmem_reader.c`, `fmem_writer.c`, `memory_loader.c` | Formato portable, paquetes y LMEM |
 | `execution.c`, `compiler.c` | Ejecución iterativa y composición del binario |
-| `platform.c`, `project.c` | Archivos, rutas y manifiesto |
+| `platform.c`, `project.c`, `project_directives.c` | Archivos, rutas, manifiesto e importaciones |
+| `directives.c`, `natdirs/`, `cmake/NativeDirectives.cmake` | Directivas y registro generado al compilar |
 | `api.c`, `main.c` | API pública y CLI |
 
 Los saltos y llamadas de SLOT se ejecutan con arrays explícitos de contextos y
@@ -120,8 +125,14 @@ seguro. Compilaciones con resultados separados pueden ejecutarse en paralelo.
 
 La [guía de pruebas](tests/README.md) explica la comparación con FlatlangLite.
 
+Las [directivas de compilación](DIRECTIVES.md) se procesan exclusivamente en
+ORCH. La directiva nativa `#TEST` crea `test.bin` sin emitir código y no requiere
+una declaración adicional en el linker. Estas extensiones se desarrollan en C.
+
 Los [paquetes .fmem y LMEM](FMEM.md) permiten compilar tablas una vez y cargarlas
-con sus índices preparados. Ambas implementaciones generan el mismo formato.
+con sus índices preparados. El formato de solo lectura V1 se comparte con el
+prototipo. En C, `@DTABLE` habilita FMEM V2 y `SET ?campo dato` permite
+modificar la fila activa durante la compilación.
 
 El [benchmark con tablas grandes](benchmarks/README.md) compara el tiempo de
 compilación y el pico de memoria de C frente a FlatlangLite con proyectos idénticos.

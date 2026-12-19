@@ -6,13 +6,26 @@ Desde la raíz del repositorio, después de construir con CMake:
 ctest --test-dir Flatlang/build --output-on-failure
 ```
 
-CTest registra tres grupos:
+CTest registra siete grupos.
 
 - `native`: pruebas escritas en C de buffers, alias, reemplazos, orden de bytes,
   enteros grandes, UTF-8, crecimiento de índices y propiedad de los resultados.
+- `native_discovery`: construye una copia temporal, añade un `.c` con una función
+  de nombre arbitrario y la expone desde el `.h`. Un build incremental debe
+  reconocerla sin editar el motor ni CMake. También verifica cambios de solo header.
+- `external_directives`: construye FlatLang junto con una extensión declarada por
+  `DIRECTIVE "ruta/header.h" PREFIJO`. Verifica llamadas desde ORCH, rutas con
+  espacios, errores de importación y funciones desconocidas, protección de las
+  fuentes y descubrimiento de nuevos exports al recompilar.
+- `directives`: pruebas del ejecutable y la API C para las directivas exclusivas
+  de ORCH. Comprueban el momento de ejecución, la creación del archivo, los errores
+  y la ausencia de bytes adicionales. No requieren implementar las directivas
+  en la referencia Python, que permanece congelada.
 - `parity`: ejecución de las pruebas de FlatlangLite y casos
   adicionales, utilizando la biblioteca compartida y el ejecutable en C.
-- `fmem_parity`: paquetes creados por ambos escritores y cargados por ambos
+- `mutable_tables` verifica `SET` en texto y FMEM V2, anchos, permisos por tabla,
+  consultas tras escrituras, aislamiento de celdas y archivos malformados.
+- `fmem_parity`: paquetes V1 creados por ambos escritores y cargados por ambos
   lectores, comparación exacta del archivo .fmem y del binario final, crecimiento
   de estructuras hasta 10.000 filas y rechazo de paquetes dañados.
 
@@ -38,7 +51,8 @@ python -B Flatlang/tests/parity.py --library Flatlang/build/libflatlang_api.dll 
 ```
 
 La validación incluye GCC en Release, Clang y una compilación Clang con
-`-fsanitize=undefined -fsanitize-trap=all`. Todas ejecutan los tres grupos.
+`-fsanitize=undefined -fsanitize-trap=all`. Las directivas también se verifican con
+esa instrumentación.
 AddressSanitizer no pudo configurarse en este equipo porque falta su runtime
 para el destino GNU de Windows; no se presenta como una comprobación realizada.
 El adaptador POSIX requiere validación en su plataforma.

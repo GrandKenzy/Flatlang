@@ -172,6 +172,27 @@ static void parse_slot(Builder *b, FlText line) {
     fl_vector_push(c, &p->instructions, &op);
 }
 
+static void parse_set(Builder *b, FlVector tokens) {
+    FlContext *c = b->c;
+    FlText *t = tokens.items;
+    if (tokens.length != 3) fl_fail(c, "se esperaba SET ?campo dato");
+    FlInstruction op = instruction(OP_SET, c->line);
+    if (field(b, t[1], &op.column, &op.name) != CONTEXT_TABLE)
+        fl_fail(c, "SET requiere una fila de @DTABLE");
+    ConditionFrame frame = FL_AT(ConditionFrame, b->frames, b->frames.length - 1);
+    FlTable *table = &FL_AT(FlTable, c->tables, frame.table);
+    if (!table->writable) fl_fail(c, "SET: tabla de solo lectura: %s", table->name);
+    if (t[2].data[0] == '?') {
+        op.kind = OP_SET_FIELD;
+        field(b, t[2], &op.argument, &op.name);
+    } else {
+        FlBits bits = fl_operand(c, t[2]);
+        op.argument = b->program->patterns.length;
+        fl_vector_push(c, &b->program->patterns, &bits);
+    }
+    fl_vector_push(c, &b->program->instructions, &op);
+}
+
 static void parse_replace(Builder *b, FlVector tokens) {
     FlContext *c = b->c; FlProgram *p = b->program;
     FlText *t = tokens.items;
@@ -212,6 +233,8 @@ void fl_compile_block(FlContext *c, FlBlock *block) {
         FlText *t = tokens.items;
         FlInstruction op;
         if (fl_equal(t[0], "SLOT")) parse_slot(&b, line.text);
+        else if (fl_equal(t[0], "SET") && !(tokens.length == 2 &&
+                 fl_index_find(&c->emitter_names, "SET") != FL_NONE)) parse_set(&b, tokens);
         else if (fl_equal(t[0], "REPLACE")) parse_replace(&b, tokens);
         else if (fl_equal(t[0], "JUMP")) {
             if (tokens.length != 2 || !fl_name(t[1])) fl_fail(c, "se esperaba JUMP nombre_de_POINT");

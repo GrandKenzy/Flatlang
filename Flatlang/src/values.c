@@ -65,26 +65,30 @@ FlBits fl_initial_value(FlContext *c, FlText token, size_t width, size_t *natura
 }
 
 const char *fl_message(FlContext *c, FlText token) {
+    return fl_string_literal(c, token, "FERROR");
+}
+
+const char *fl_string_literal(FlContext *c, FlText token, const char *label) {
     token = fl_trim(token);
-    if (!token.length || token.data[0] != '"') fl_fail(c, "se esperaba FERROR \"mensaje\"");
+    if (!token.length || token.data[0] != '"') fl_fail(c, "se esperaba %s \"mensaje\"", label);
     FlVector chars = {0};
     fl_vector_init(&chars, sizeof(char));
     for (size_t i = 1; i < token.length; ++i) {
         char ch = token.data[i];
         if (ch == '"') {
-            if (i + 1 != token.length) fl_fail(c, "texto después del mensaje de FERROR");
+            if (i + 1 != token.length) fl_fail(c, "texto después del mensaje de %s", label);
             return fl_string(c, chars.items, chars.length);
         }
         if (ch == '\\') {
-            if (++i == token.length) fl_fail(c, "escape de FERROR sin cierre");
+            if (++i == token.length) fl_fail(c, "escape de %s sin cierre", label);
             ch = token.data[i];
             if (ch == 'n') ch = '\n';
             else if (ch == 'r') ch = '\r';
             else if (ch == 't') ch = '\t';
-            else if (ch != '\\' && ch != '"') fl_fail(c, "escape de FERROR no admitido");
+            else if (ch != '\\' && ch != '"') fl_fail(c, "escape de %s no admitido", label);
         }
-        if (!ch) fl_fail(c, "el mensaje de FERROR no admite NUL");
+        if (!ch) fl_fail(c, "el mensaje de %s no admite NUL", label);
         fl_vector_push(c, &chars, &ch);
     }
-    fl_fail(c, "mensaje de FERROR sin cierre");
+    fl_fail(c, "mensaje de %s sin cierre", label);
 }

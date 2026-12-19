@@ -1,0 +1,5 @@
+DATA data.flang
+CORE core.flang
+ORCH orquestador.flang
+CODE code.flang
+DIRECTIVE "../directives/rifdir.h" RIF

@@ -11,9 +11,13 @@ void fl_load_project(FlContext *c, const char *linker, FlSource sources[4]) {
     for (size_t i = 0; i < lines.length; ++i) {
         FlLine line = FL_AT(FlLine, lines, i);
         c->line = line.number;
-        if (count == 4) fl_fail(c, "sobran entradas");
         FlVector tokens = fl_tokens(c, line.text);
         FlText *t = tokens.items;
+        if (count == 4 && fl_equal(t[0], "DIRECTIVE")) {
+            fl_project_directive(c, line.text, parent);
+            continue;
+        }
+        if (count == 4) fl_fail(c, "sobran entradas");
         if (tokens.length != 2 || !fl_equal(t[0], roles[count]))
             fl_fail(c, "se esperaba %s ruta", roles[count]);
         const char *path = fl_path_join(c, parent, fl_name_string(c, t[1]));

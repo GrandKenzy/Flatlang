@@ -6,6 +6,8 @@
 #define FM_HEADER 64u
 #define FM_STRING 32u
 #define FM_TABLE 48u
+#define FM_TABLE_V2 56u
+#define FM_WRITABLE UINT64_C(1)
 #define FM_INDEX 16u
 #define FM_MISSING UINT64_MAX
 

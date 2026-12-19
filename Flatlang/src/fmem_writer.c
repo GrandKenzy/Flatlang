@@ -34,9 +34,11 @@ static void intern(FlContext *c, Pool *p, const char *text) {
 
 void fl_write_package(FlContext *c) {
     Pool pool = {0};
+    size_t stride = FM_TABLE;
     fl_vector_init(&pool.texts, sizeof(const char *));
     for (size_t i = 0; i < c->tables.length; ++i) {
         FlTable *t = &FL_AT(FlTable, c->tables, i);
+        if (t->writable) stride = FM_TABLE_V2;
         intern(c, &pool, t->name);
         for (size_t col = 0; col < t->columns.length; ++col) intern(c, &pool, fl_column_name(t, col));
         for (size_t j = 0; j < t->cells.length; ++j) intern(c, &pool, FL_AT(const char *, t->cells, j));
@@ -44,9 +46,9 @@ void fl_write_package(FlContext *c) {
     if (pool.texts.length > (SIZE_MAX - FM_HEADER) / FM_STRING)
         fl_fail(c, "FMEM: demasiadas cadenas");
     size_t tables = FM_HEADER + pool.texts.length * FM_STRING;
-    if (c->tables.length > (SIZE_MAX - tables) / FM_TABLE) fl_fail(c, "FMEM: demasiadas tablas");
+    if (c->tables.length > (SIZE_MAX - tables) / stride) fl_fail(c, "FMEM: demasiadas tablas");
     Blob b = {0};
-    space(c, &b, tables + c->tables.length * FM_TABLE);
+    space(c, &b, tables + c->tables.length * stride);
     for (size_t id = 0; id < c->tables.length; ++id) {
         FlTable *t = &FL_AT(FlTable, c->tables, id);
         size_t cols = t->columns.length, rows = t->row_count;
@@ -66,11 +68,12 @@ void fl_write_package(FlContext *c) {
             for (size_t slot = 0; slot < index->capacity; ++slot)
                 integer(c, &b, index->values[slot] == FL_NONE ? FM_MISSING : index->values[slot]);
         }
-        uint8_t *record = b.data + tables + id * FM_TABLE;
+        uint8_t *record = b.data + tables + id * stride;
         fl_mem_put(record, fl_index_find(&pool.names, t->name));
         fl_mem_put(record + 8, cols); fl_mem_put(record + 16, rows);
         fl_mem_put(record + 24, columns); fl_mem_put(record + 32, cells);
         fl_mem_put(record + 40, index_specs);
+        if (stride == FM_TABLE_V2) fl_mem_put(record + 48, t->writable ? FM_WRITABLE : 0);
     }
     for (size_t sid = 0; sid < pool.texts.length; ++sid) {
         const char *text = FL_AT(const char *, pool.texts, sid);
@@ -89,7 +92,8 @@ void fl_write_package(FlContext *c) {
         fl_mem_put(r + 16, binary); fl_mem_put(r + 24, count);
     }
     memcpy(b.data, "FLMEM\0\r\n", 8);
-    fl_mem_put(b.data + 8, 1); fl_mem_put(b.data + 16, b.length);
+    fl_mem_put(b.data + 8, stride == FM_TABLE_V2 ? 2 : 1);
+    fl_mem_put(b.data + 16, b.length);
     fl_mem_put(b.data + 24, c->tables.length); fl_mem_put(b.data + 32, pool.texts.length);
     fl_mem_put(b.data + 40, FM_HEADER); fl_mem_put(b.data + 48, tables);
     if (b.length > SIZE_MAX / 8) fl_fail(c, "FMEM: archivo demasiado grande");

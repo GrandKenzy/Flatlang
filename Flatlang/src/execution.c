@@ -36,6 +36,14 @@ void fl_execute(FlContext *c, FlProgram *program, FlVector tokens) {
             break;
         case OP_FERROR:
             fl_forced(c, FL_AT(const char *, program->messages, op.argument), op.line);
+        case OP_SET:
+        case OP_SET_FIELD: {
+            if (context.kind != CONTEXT_TABLE) fl_fail(c, "SET sin contexto de fila");
+            FlBits bits = op.kind == OP_SET_FIELD ? table_pattern(c, context, op.argument, "SET")
+                                                 : FL_AT(FlBits, program->patterns, op.argument);
+            fl_table_set(c, &FL_AT(FlTable, c->tables, context.table), context.row, op.column, bits);
+            break;
+        }
         case OP_PUT: {
             FlBits bits = table_pattern(c, context, op.argument, "PUT");
             fl_ordered(c, &c->code, &bits, op.order);

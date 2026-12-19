@@ -1,4 +1,4 @@
-# FMEM versión 1
+# FMEM versiones 1 y 2
 
 El formato es independiente de punteros, alineación, `size_t` y structs nativos.
 Todos los enteros son unsigned y little-endian. Los offsets son absolutos desde
@@ -9,7 +9,7 @@ el inicio del archivo. Las secciones pueden comenzar en offsets sin alinear.
 | Offset | Tipo | Campo |
 | ---: | --- | --- |
 | 0 | 8 bytes | Firma `FLMEM\0\r\n` |
-| 8 | uint32 | Versión: 1 |
+| 8 | uint32 | Versión 1 o 2 |
 | 12 | uint32 | Flags: 0 |
 | 16 | uint64 | Tamaño exacto del archivo |
 | 24 | uint64 | Cantidad de tablas |
@@ -36,7 +36,11 @@ columnas deben ser nombres válidos. Un literal almacena también sus bits MSB
 primero, con ceros de relleno en el último byte. El payload debe coincidir con
 su texto y ancho. Las palabras conservan su texto y no tienen payload.
 
-## Registro de tabla: 48 bytes
+## Registro de tabla
+
+El directorio utiliza 48 bytes por tabla en V1 y 56 en V2. El lector determina
+el tamaño por la versión antes de validar los offsets. Los primeros 48 bytes
+son comunes a ambas versiones.
 
 | Offset relativo | Tipo | Campo |
 | ---: | --- | --- |
@@ -46,6 +50,16 @@ su texto y ancho. Las palabras conservan su texto y no tienen payload.
 | 24 | uint64 | Offset del array de IDs de nombres de columna |
 | 32 | uint64 | Offset del array de IDs de celdas, por filas |
 | 40 | uint64 | Offset de los descriptores de índices |
+| 48 | uint64 | Solo V2. Permisos de la tabla, 0 para `@TABLE` o 1 para `@DTABLE` |
+
+V1 implica solo lectura. V2 requiere al menos una tabla mutable y rechaza
+bits de permisos desconocidos. Las demás secciones tienen el mismo formato
+en ambas versiones. El ancho de cada celda mutable se obtiene del registro
+de cadena inicial. Una palabra no tiene ancho binario y queda protegida.
+
+Los permisos se aplican a la instancia en memoria de cada compilación. Los
+datos internados del paquete nunca se modifican. Las escrituras independientes
+de celdas con el mismo ID no afectan a otras filas ni tablas.
 
 Los IDs de cadenas son índices desde cero en su directorio. Columnas y celdas
 usan uint64; la celda `(fila, columna)` ocupa la posición

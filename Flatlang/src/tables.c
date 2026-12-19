@@ -1,5 +1,6 @@
 #include "internal.h"
 #include "fmem_format.h"
+#include "table_write.h"
 
 size_t fl_column(FlContext *c, const FlTable *table, const char *name) {
     for (size_t i = 0; i < table->columns.length; ++i)
@@ -8,6 +9,8 @@ size_t fl_column(FlContext *c, const FlTable *table, const char *name) {
 }
 
 const char *fl_cell(const FlTable *table, size_t row, size_t column) {
+    const FlChangedCell *cell = fl_changed_cell(table, row, column);
+    if (cell) return cell->text;
     if (table->package)
         return fl_mem_text(table->package, fl_mem_u64(table->packed_cells + (row * table->columns.length + column) * 8));
     return FL_AT(const char *, table->cells, row * table->columns.length + column);
@@ -19,6 +22,8 @@ const char *fl_column_name(const FlTable *table, size_t column) {
 }
 
 FlBits fl_table_pattern(FlContext *c, const FlTable *t, size_t row, size_t column, const char *operation) {
+    const FlChangedCell *cell = fl_changed_cell(t, row, column);
+    if (cell) return cell->bits;
     if (t->package) {
         uint64_t sid = fl_mem_u64(t->packed_cells + (row * t->columns.length + column) * 8);
         const uint8_t *record = fl_mem_record(c, t->package, sid);
@@ -34,9 +39,20 @@ FlBits fl_table_pattern(FlContext *c, const FlTable *t, size_t row, size_t colum
 }
 
 size_t fl_table_match(FlContext *c, FlTable *table, size_t column, const char *value) {
-    if (table->package) return fl_mem_match(table, column, value);
-    FlIndex *index = &table->indexes[column];
-    if (!index->capacity) {
+    FlChangedColumn *change = table->changes ? &table->changes[column] : NULL;
+    FlIndex *index;
+    if (change && change->rows) {
+        index = &change->index;
+        if (!change->dirty) return fl_index_find(index, value);
+        /* Reuse the buckets and restore first-match semantics in row order. */
+        for (size_t i = 0; i < index->capacity; ++i) index->values[i] = FL_NONE;
+        index->count = 0;
+        change->dirty = false;
+    } else {
+        if (table->package) return fl_mem_match(table, column, value);
+        index = &table->indexes[column];
+    }
+    if (!index->count) {
         size_t rows = table->row_count;
         for (size_t i = 0; i < rows; ++i) fl_index_insert(c, index, fl_cell(table, i, column), i);
     }

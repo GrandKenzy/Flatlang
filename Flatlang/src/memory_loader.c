@@ -7,33 +7,33 @@ void fl_dependency(FlContext *c, const char *path) {
     fl_vector_push(c, &c->dependencies, &path);
 }
 
-static const char *quoted_path(FlContext *c, FlText token) {
+const char *fl_quoted_path(FlContext *c, FlText token, const char *label) {
     token = fl_trim(token);
-    if (!token.length || token.data[0] != '"') fl_fail(c, "se esperaba LMEM \"ruta\"");
+    if (!token.length || token.data[0] != '"') fl_fail(c, "se esperaba %s \"ruta\"", label);
     FlVector chars = {0};
     fl_vector_init(&chars, sizeof(char));
     for (size_t i = 1; i < token.length; ++i) {
         char ch = token.data[i];
         if (ch == '"') {
             if (i + 1 != token.length || !chars.length)
-                fl_fail(c, "ruta LMEM vacía o con texto adicional");
+                fl_fail(c, "ruta %s vacía o con texto adicional", label);
             return fl_string(c, chars.items, chars.length);
         }
         if (ch == '\\') {
             if (++i == token.length || (token.data[i] != '"' && token.data[i] != '\\'))
-                fl_fail(c, "escape de ruta LMEM inválido");
+                fl_fail(c, "escape de ruta %s inválido", label);
             ch = token.data[i];
         }
-        if (!ch) fl_fail(c, "ruta LMEM con NUL");
+        if (!ch) fl_fail(c, "ruta %s con NUL", label);
         fl_vector_push(c, &chars, &ch);
     }
-    fl_fail(c, "ruta LMEM sin cierre");
+    fl_fail(c, "ruta %s sin cierre", label);
 }
 
 void fl_load_memory(FlContext *c, FlText argument) {
     const char *base = c->inputs[3] ? fl_path_parent(c, c->inputs[3]) :
         c->base_directory ? c->base_directory : ".";
-    const char *path = fl_path_join(c, base, quoted_path(c, argument));
+    const char *path = fl_path_join(c, base, fl_quoted_path(c, argument, "LMEM"));
     fl_dependency(c, path);
     fl_read_package(c, fl_file_read_exact(c, path));
 }
